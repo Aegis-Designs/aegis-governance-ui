@@ -33,7 +33,10 @@ rsync -a --exclude 'report.html' --exclude '*.map' "dist-pkg/${PKG}-${VER}/" "${
   find "${VER}" -exec touch -h -t 202601010000 {} +
   LIST=$(mktemp)
   LC_ALL=C find "${VER}" -print | LC_ALL=C sort > "$LIST"
-  tar --uid 0 --gid 0 --uname root --gname root --no-recursion -cf - -T "$LIST" | gzip -n -9 > "${VER}.tgz"
+  # COPYFILE_DISABLE and --no-mac-metadata keep macOS AppleDouble (._*) files out of the archive;
+  # 0.1.0 shipped 9 of them, which Rancher's untar writes into its plugin cache as plain files.
+  COPYFILE_DISABLE=1 tar --no-mac-metadata --uid 0 --gid 0 --uname root --gname root --no-recursion -cf - -T "$LIST" | gzip -n -9 > "${VER}.tgz"
+  if tar tzf "${VER}.tgz" | grep -q '/\._\|^\._'; then echo 'AppleDouble entries in the tarball' >&2; exit 1; fi
   rm -f "$LIST"
 )
 
