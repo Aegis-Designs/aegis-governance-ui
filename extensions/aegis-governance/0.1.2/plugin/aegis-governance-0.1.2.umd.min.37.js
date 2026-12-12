@@ -1,0 +1,2 @@
+(Array.isArray(("undefined"!==typeof self?self:this)["webpackChunkaegis_governance_0_1_2"])?("undefined"!==typeof self?self:this)["webpackChunkaegis_governance_0_1_2"]:("undefined"!==typeof self?self:this)["webpackChunkaegis_governance_0_1_2"]=[]).push([[37],{9037:function(e){const n=[{product:{"aegis-governance":"AI Governance"},aegis:{nav:{ledger:"Ledger"}}}];e.exports=n.length<=1?n[0]:n}}]);
+//# sourceMappingURL=aegis-governance-0.1.2.umd.min.37.js.map
