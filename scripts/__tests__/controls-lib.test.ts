@@ -128,3 +128,71 @@ describe('sample map and the map parser', () => {
     expect(parseControls(JSON.stringify({ source: { commit: 'a'.repeat(40) }, rows: [{ id: 'C01' }] }))).toBeNull();
   });
 });
+
+describe('gates and remediation (0.3.0)', () => {
+  const GATES = [
+    '## Example gates',
+    '',
+    '| Gate | Command | Pass when | Status |',
+    '|---|---|---|---|',
+    '| T-ONE First check | `kubectl get x -o yaml \\| grep -E \'a\\|b\'` | `ready`; label `pod-security.kubernetes.io/enforce=baseline` | open |',
+    '| T-TWO / T-ALIAS Second check | Browser: open the page | It loads | passed |',
+    '| T-BP-1 Range one | `one` | ok | open |',
+    '| T-BP-2 Range two | `two` | ok | open |',
+    '',
+    'Not a table line',
+  ].join('\n');
+
+  it('reads every gate row with its command and pass condition, escaped pipes and aliases included', () => {
+    const g = lib.parseGates(GATES);
+
+    expect(Object.keys(g).sort()).toEqual(['T-ALIAS', 'T-BP-1', 'T-BP-2', 'T-ONE', 'T-TWO']);
+    expect(g['T-ONE']).toEqual({
+      title: 'First check', command: "kubectl get x -o yaml | grep -E 'a|b'", passWhen: 'ready; label pod-security.kubernetes.io/enforce=baseline'
+    });
+    expect(g['T-ONE'].prose).not.toMatch(/enforce/);
+    expect(g['T-ALIAS']).toBe(g['T-TWO']);
+    expect(lib.gateInfo(['T-BP-1 to 2', 'T-NOPE'], g)).toEqual({ 'T-BP-1': g['T-BP-1'], 'T-BP-2': g['T-BP-2'] });
+  });
+
+  const REM = (rows: string[]) => [
+    MD,
+    '',
+    '## Remediation',
+    '',
+    '| # | Open item | Fix | Proof gate | Done when | Escalation |',
+    '|---|---|---|---|---|---|',
+    ...rows,
+    '',
+  ].join('\n');
+  const gates = lib.parseGates(GATES);
+
+  it('reads the Remediation table', () => {
+    const r = lib.parseRemediation(REM([
+      '| C01 | | PR | T-ONE | The `x` guard refuses y | - |',
+      '| C07 | Profile still in Monitor | Needs Chase | n/a | It is in Protect | neuvector-protect |',
+    ]), gates, ['C01', 'C07']);
+
+    expect(r.C01).toEqual({
+      item: '', fix: 'pr', proof: ['T-ONE'], doneWhen: 'The x guard refuses y', escalation: null
+    });
+    expect(r.C07).toMatchObject({
+      fix: 'escalate', escalation: 'neuvector-protect', proof: []
+    });
+  });
+
+  it('is optional', () => {
+    expect(lib.parseRemediation(MD, gates, ['C01'])).toEqual({});
+  });
+
+  it.each([
+    ['| C99 | | PR | n/a | x | - |', /not a matrix row/],
+    ['| C01 | | Maybe | n/a | x | - |', /fix must be/],
+    ['| C01 | | PR | n/a | x | psa |', /go together/],
+    ['| C01 | | Needs Chase | n/a | x | - |', /go together/],
+    ['| C01 | | Needs Chase | n/a | x | moon |', /escalation must be/],
+    ['| C01 | | PR | T-INVENTED | x | - |', /not in docs\/gates.md/],
+  ])('refuses %s', (line, err) => {
+    expect(() => lib.parseRemediation(REM([line]), gates, ['C01', 'C07'])).toThrow(err);
+  });
+});

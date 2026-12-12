@@ -135,6 +135,29 @@ export interface ControlRow {
   files: ControlFile[];
   objects: ControlObject[];
   skipped: { path: string; reason: string }[];
+  /** From the matrix's optional "## Remediation" table (control map from 0.3.0 on). */
+  remedy?: Remedy;
+  /** Title, command and pass condition of each gate the row cites, read from docs/gates.md. */
+  gateInfo?: Record<string, GateInfo>;
+}
+
+export type FixKind = 'pr' | 'checklist' | 'escalate';
+
+/** Keys of the lab CLAUDE.md "Escalate to Chase" list. */
+export type Escalation = 'sub-processor' | 'psa' | 'neuvector-protect' | 'support-line' | 'data-tier' | 'exposure';
+
+export interface Remedy {
+  item: string;
+  fix: FixKind;
+  proof: string[];
+  doneWhen: string;
+  escalation: Escalation | null;
+}
+
+export interface GateInfo {
+  title: string;
+  command: string;
+  passWhen: string;
 }
 
 export interface ControlsDoc {

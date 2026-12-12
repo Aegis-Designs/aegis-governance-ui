@@ -1,5 +1,6 @@
 <script>
 import ControlCard from '../components/ControlCard.vue';
+import FixBrief from '../components/FixBrief.vue';
 import LayerMatrix from '../components/LayerMatrix.vue';
 import PostureRing from '../components/PostureRing.vue';
 import RowDrawer from '../components/RowDrawer.vue';
@@ -14,6 +15,7 @@ import { auditByPolicy, auditTotals } from '../utils/audit';
 import {
   filtersFromQuery, filtersToQuery, groupOf, isFiltered, LAYERS, matches, neighbours, NO_FILTERS, TONES
 } from '../utils/posture';
+import { buildBrief } from '../utils/remedy';
 import { DRIFT_TYPES, EXTRA_TYPES, STORE, TYPES } from '../types';
 
 const TYPING = /^(INPUT|TEXTAREA|SELECT)$/;
@@ -32,7 +34,7 @@ export default {
   name: 'AegisLedger',
 
   components: {
-    ControlCard, LayerMatrix, PostureRing, RowDrawer, SessionStrip, SyncPanel, ToneGlyph
+    ControlCard, FixBrief, LayerMatrix, PostureRing, RowDrawer, SessionStrip, SyncPanel, ToneGlyph
   },
 
   data() {
@@ -112,6 +114,12 @@ export default {
     selected() {
       return this.rows.find((r) => r.row.id === this.selectedId) || null;
     },
+    fixRow() {
+      return this.rows.find((r) => r.row.id === this.query.fix) || null;
+    },
+    brief() {
+      return this.fixRow ? buildBrief(this.fixRow.row, this.controls) : null;
+    },
     near() {
       // Step through every row, not only the filtered ones, so the drawer never strands you.
       return neighbours(this.rows.map((r) => r.row.id), this.selectedId);
@@ -177,6 +185,20 @@ export default {
       this.cursor = id;
       this.drawerTab = tab;
       this.setQuery({ row: id });
+    },
+    openFix(id) {
+      this.cursor = id;
+      this.setQuery({ fix: id });
+    },
+    closeFix() {
+      const id = this.query.fix;
+
+      this.setQuery({ fix: undefined });
+      this.$nextTick(() => {
+        if (!this.selected) {
+          this.focusCard(id);
+        }
+      });
     },
     close() {
       const id = this.selectedId;
@@ -248,7 +270,9 @@ export default {
     },
     /** Esc closes the innermost open thing first: the drawer before chip facts, and filters last. */
     back() {
-      if (this.selected) {
+      if (this.brief) {
+        this.closeFix();
+      } else if (this.selected) {
         this.close();
       } else if (this.activeChip) {
         this.activeChip = null;
@@ -512,6 +536,7 @@ export default {
               @toggle="toggle(r.row.id)"
               @details="open(r.row.id)"
               @chip="activeChip = $event"
+              @fix="openFix(r.row.id)"
             />
           </section>
         </template>
@@ -531,6 +556,14 @@ export default {
       :initial-tab="drawerTab"
       @close="close"
       @go="open($event, drawerTab)"
+      @fix="openFix(selectedId)"
+    />
+
+    <FixBrief
+      v-if="brief"
+      :brief="brief"
+      :repo-url="sourceUrl"
+      @close="closeFix"
     />
   </div>
 </template>

@@ -64,7 +64,14 @@
           "file": "policies/network/model-rule.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-01": {
+          "title": "Sample gate 01",
+          "command": "kubectl get sample -l gate=sample-01",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C02",
@@ -110,7 +117,14 @@
           "file": "policies/network/dlp.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-02": {
+          "title": "Sample gate 02",
+          "command": "kubectl get sample -l gate=sample-02",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C03",
@@ -143,7 +157,14 @@
           "file": "policies/network/mcp-rule.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-03": {
+          "title": "Sample gate 03",
+          "command": "kubectl get sample -l gate=sample-03",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C04",
@@ -202,7 +223,23 @@
           "file": "policies/admission/sample-baseline.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-04": {
+          "title": "Sample gate 04",
+          "command": "kubectl get sample -l gate=sample-04",
+          "passWhen": "Sample pass condition."
+        }
+      },
+      "remedy": {
+        "item": "",
+        "fix": "pr",
+        "proof": [
+          "SAMPLE-04"
+        ],
+        "doneWhen": "Sample done-when text for a pull request.",
+        "escalation": null
+      }
     },
     {
       "id": "C05",
@@ -235,7 +272,14 @@
           "file": "policies/network/model-rule.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-05": {
+          "title": "Sample gate 05",
+          "command": "kubectl get sample -l gate=sample-05",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C06",
@@ -320,7 +364,14 @@
           "file": "policies/admission/sample-no-gpu.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-06": {
+          "title": "Sample gate 06",
+          "command": "kubectl get sample -l gate=sample-06",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C07",
@@ -338,7 +389,14 @@
       "gap": "Sample gap text.",
       "files": [],
       "objects": [],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-07": {
+          "title": "Sample gate 07",
+          "command": "kubectl get sample -l gate=sample-07",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C08",
@@ -371,7 +429,14 @@
           "file": "policies/gateway/sample-guardrails.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-08": {
+          "title": "Sample gate 08",
+          "command": "kubectl get sample -l gate=sample-08",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C09",
@@ -389,7 +454,14 @@
       "gap": "",
       "files": [],
       "objects": [],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-09": {
+          "title": "Sample gate 09",
+          "command": "kubectl get sample -l gate=sample-09",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C10",
@@ -435,7 +507,23 @@
           "file": "policies/network/model-rule.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-10": {
+          "title": "Sample gate 10",
+          "command": "kubectl get sample -l gate=sample-10",
+          "passWhen": "Sample pass condition."
+        }
+      },
+      "remedy": {
+        "item": "Sample open item that needs a yes first.",
+        "fix": "escalate",
+        "proof": [
+          "SAMPLE-10"
+        ],
+        "doneWhen": "Sample done-when text.",
+        "escalation": "neuvector-protect"
+      }
     },
     {
       "id": "C11",
@@ -494,7 +582,14 @@
           "file": "policies/network/left-out.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-11": {
+          "title": "Sample gate 11",
+          "command": "kubectl get sample -l gate=sample-11",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C12",
@@ -592,7 +687,14 @@
           "file": "tenants/sandbox/cluster.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-12": {
+          "title": "Sample gate 12",
+          "command": "kubectl get sample -l gate=sample-12",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C13",
@@ -651,7 +753,14 @@
           "file": "policies/admission/sample-readonly-rootfs-audit.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-13": {
+          "title": "Sample gate 13",
+          "command": "kubectl get sample -l gate=sample-13",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C14",
@@ -718,7 +827,21 @@
           "file": "policies/gateway/sample-tracing.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-14": {
+          "title": "Sample gate 14",
+          "command": "kubectl get sample -l gate=sample-14",
+          "passWhen": "Sample pass condition."
+        }
+      },
+      "remedy": {
+        "item": "Sample setting outside Git.",
+        "fix": "checklist",
+        "proof": [],
+        "doneWhen": "Sample step one; sample step two; sample step three",
+        "escalation": null
+      }
     },
     {
       "id": "C15",
@@ -751,7 +874,14 @@
           "file": "compliance/clusterscan.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-15": {
+          "title": "Sample gate 15",
+          "command": "kubectl get sample -l gate=sample-15",
+          "passWhen": "Sample pass condition."
+        }
+      }
     },
     {
       "id": "C16",
@@ -797,7 +927,14 @@
           "file": "policies/admission/sample-blueprint-writers-audit.yaml"
         }
       ],
-      "skipped": []
+      "skipped": [],
+      "gateInfo": {
+        "SAMPLE-16": {
+          "title": "Sample gate 16",
+          "command": "kubectl get sample -l gate=sample-16",
+          "passWhen": "Sample pass condition."
+        }
+      }
     }
   ]
 }

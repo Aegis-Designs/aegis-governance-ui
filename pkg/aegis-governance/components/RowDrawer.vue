@@ -8,6 +8,7 @@ import { dirUrl, fileUrl } from '../utils/ledger';
 import { toYaml } from '../utils/yaml';
 import { auditFor } from '../utils/audit';
 import { barFraction, mixOf, riskParts } from '../utils/posture';
+import { fixKind } from '../utils/remedy';
 import { TYPES } from '../types';
 
 const TAB_ORDER = ['summary', 'objects', 'tenants', 'audit', 'files', 'spec'];
@@ -37,7 +38,7 @@ export default {
     initialTab: { type: String, default: null },
   },
 
-  emits: ['close', 'go'],
+  emits: ['close', 'go', 'fix'],
 
   data() {
     return {
@@ -48,6 +49,9 @@ export default {
   computed: {
     row() {
       return this.resolved.row;
+    },
+    fix() {
+      return fixKind(this.row);
     },
     parts() {
       return riskParts(this.row.risk);
@@ -240,6 +244,16 @@ export default {
         </template>
       </nav>
       <div class="aegis-drawer-nav">
+        <button
+          v-if="fix"
+          type="button"
+          class="btn btn-sm"
+          :class="fix === 'escalate' ? 'aegis-fix-btn-chase' : 'role-primary'"
+          data-testid="aegis-drawer-fix"
+          @click="$emit('fix')"
+        >
+          {{ fix === 'escalate' ? copy.fix.needsChase : copy.fix.button }}
+        </button>
         <button
           type="button"
           class="btn btn-sm role-secondary"
@@ -809,6 +823,13 @@ export default {
   padding: 10px 20px 0;
 
   h2 { font-size: 20px; line-height: 1.3; }
+}
+
+.aegis-fix-btn-chase {
+  border: 1px solid var(--warning);
+  background: var(--warning-banner-bg, var(--body-bg));
+  color: var(--body-text);
+  font-family: inherit !important;
 }
 
 .aegis-drawer-id { font-family: 'Roboto Mono', Menlo, Consolas, monospace; }

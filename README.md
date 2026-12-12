@@ -29,9 +29,21 @@ Each tone also has a shape, so it reads without colour: a filled dot for green, 
 
 The UI never claims a control works. Its words are mode, reachable, Accepted, Attached, bundle Ready, declared, edited and restored. "Accepted" means the agentgateway controller took the policy; it says nothing about what the proxy did with a request. Audit counts describe resources already running and never change a chip's colour.
 
+## Fix this (level 1 remediation)
+
+A row with a gap, or with an entry in the matrix's optional `## Remediation` table, gets a **Fix this** button on its card and in its drawer. It opens a brief with the open item, the risk, the files the row names, the gates that prove the fix (title, command and pass condition, read from the lab's `docs/gates.md` at the map's commit) and what done looks like. A deep link is `?fix=C04`.
+
+The brief has three buttons, and none of them writes anything:
+
+- **Copy for Claude Code** copies a prompt for a Claude Code session in the lab repo: branch, change, `scripts/validate.sh` to 0 FAIL, pull request, then the named gates after the merge.
+- **Ask Liz about this row** registers the row as AI context through the shell's `ui-context` store, puts the question in Liz's input box and opens her panel. The input box and the panel are Liz internals as of rancher-ai-ui 1.1.1 (UNVERIFIED for later versions); without Liz the question is copied instead.
+- **Copy gate command** copies each gate's command and pass condition.
+
+If the fix touches the lab's "Escalate to Chase" list (a new sub-processor, a PSA deviation, NeuVector Protect, leaving the support line, up-tiering data, exposure beyond the LAN), the button reads **Needs Chase** and the brief says why, with a note to copy for him instead of the Claude Code prompt. The Remediation table names the item; the brief also reads the gap text for those topics. A `Checklist` row (a setting outside Git) shows its steps instead of a prompt.
+
 ## Moving around the Ledger
 
-Filters, the view and the open row are kept in the URL query (`tone`, `layer`, `gap`, `q`, `view=matrix`, `row`), so a link or a reload lands on the same screen. `j` and `k` move between cards (or between rows while the drawer is open), Enter opens a card, `o` opens the drawer, `/` jumps to the filter box, and Esc steps back out one level: object, drawer, chip facts, open card, then filters.
+Filters, the view, the open row and an open brief are kept in the URL query (`tone`, `layer`, `gap`, `q`, `view=matrix`, `row`, `fix`), so a link or a reload lands on the same screen. `j` and `k` move between cards (or between rows while the drawer is open), Enter opens a card, `o` opens the drawer, `/` jumps to the filter box, and Esc steps back out one level: brief, object, drawer, chip facts, open card, then filters.
 
 ## Where the data comes from
 
@@ -45,7 +57,7 @@ Shapes, type ids and open questions: [docs/object-shapes.md](docs/object-shapes.
 
 The map lives in the cluster as ConfigMap `cattle-ui-plugin-system/aegis-governance-controls`, key `controls.json`. Without it the Ledger and the card show a notice and nothing else.
 
-`scripts/gen-controls.js` builds it from a `docs/control-matrix.md` in any Git repo, at one pinned commit. It reads that repo only with `git show` and `git ls-tree`. For each row it takes the file paths in the control column, reads those YAML files at the same commit, and keeps the objects of the kinds the extension reads. The map names objects; it never supplies a mode or a status. It refuses to write a map whose shown text uses a word the UI must not say.
+`scripts/gen-controls.js` builds it from a `docs/control-matrix.md` (and, for gate commands, a `docs/gates.md`) in any Git repo, at one pinned commit. It reads that repo only with `git show` and `git ls-tree`. For each row it takes the file paths in the control column, reads those YAML files at the same commit, and keeps the objects of the kinds the extension reads. The map names objects; it never supplies a mode or a status. It refuses to write a map whose shown text uses a word the UI must not say.
 
 ```bash
 yarn gen-controls --lab <path to repo> --commit <40-hex> --repo <owner/name> --out controls-configmap.yaml

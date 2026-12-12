@@ -22,6 +22,7 @@ const YAML = require('yaml');
 const lib = require('./controls-lib');
 
 const MATRIX = 'docs/control-matrix.md';
+const GATES = 'docs/gates.md';
 const CONFIGMAP = {
   namespace: 'cattle-ui-plugin-system', name: 'aegis-governance-controls', key: 'controls.json'
 };
@@ -66,7 +67,21 @@ if (md === null) {
   process.exit(1);
 }
 
-const rows = lib.parseMatrix(md).map((r) => lib.buildRow(r, tree, readFile));
+const matrixRows = lib.parseMatrix(md);
+// Gate commands and the remediation table (both optional): a row with no entry gets neither field.
+const gates = lib.parseGates(readFile(GATES) || '');
+const remedies = lib.parseRemediation(md, gates, matrixRows.map((r) => r.cells[0]));
+const rows = matrixRows.map((r) => {
+  const row = lib.buildRow(r, tree, readFile);
+  const remedy = remedies[row.id];
+  const info = lib.gateInfo([...row.gates, ...(remedy ? remedy.proof : [])], gates);
+
+  return {
+    ...row,
+    ...(remedy ? { remedy } : {}),
+    ...(Object.keys(info).length ? { gateInfo: info } : {}),
+  };
+});
 const doc = {
   generatedBy: 'aegis-governance-ui scripts/gen-controls.js',
   source:      {
@@ -79,6 +94,8 @@ const doc = {
 const shown = rows.flatMap((r) => [
   ['risk', r.risk], ['related', r.related], ['id2025', r.id2025], ['beat', r.beat], ['evidence', r.evidence], ['gap', r.gap],
   ...r.gates.map((g) => ['gate', g]),
+  ...(r.remedy ? [['remedy item', r.remedy.item], ['done when', r.remedy.doneWhen]] : []),
+  ...Object.entries(r.gateInfo || {}).flatMap(([g, i]) => [[`gate ${ g } title`, i.title], [`gate ${ g } pass when`, i.prose === undefined ? i.passWhen : i.prose]]),
 ].map(([field, text]) => ({
   id: r.id, field, text
 })));

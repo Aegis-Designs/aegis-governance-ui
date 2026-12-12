@@ -4,6 +4,7 @@ import MixBar from './MixBar.vue';
 import ToneGlyph from './ToneGlyph.vue';
 import { COPY } from '../utils/copy';
 import { byLayer, mixOf, riskParts } from '../utils/posture';
+import { fixKind } from '../utils/remedy';
 
 /**
  * One Ledger row as a card. Closed, it shows the risk, the chip mix, the beat
@@ -26,7 +27,7 @@ export default {
     activeChip: { type: String, default: null },
   },
 
-  emits: ['toggle', 'details', 'chip'],
+  emits: ['toggle', 'details', 'chip', 'fix'],
 
   data() {
     return { copy: COPY };
@@ -50,6 +51,12 @@ export default {
     },
     emptyText() {
       return this.row.noClusterControl ? COPY.row.noClusterControl : COPY.row.noObjects;
+    },
+    fix() {
+      return fixKind(this.row);
+    },
+    openItem() {
+      return this.row.gap || this.row.remedy?.item || '';
     },
     has2025() {
       return this.row.id2025 && this.row.id2025 !== 'n/a';
@@ -127,14 +134,25 @@ export default {
       /></svg>
     </button>
 
-    <p
-      v-if="row.gap"
+    <div
+      v-if="openItem"
       class="aegis-card-gap"
       data-testid="aegis-gap"
     >
-      <span class="aegis-card-gap-label">{{ copy.drawer.gap }}</span>
-      <span class="aegis-card-gap-text">{{ row.gap }}</span>
-    </p>
+      <span class="aegis-card-gap-label">{{ row.gap ? copy.drawer.gap : copy.fix.gap }}</span>
+      <span class="aegis-card-gap-text">{{ openItem }}</span>
+      <button
+        v-if="fix"
+        type="button"
+        class="btn btn-sm aegis-fix-btn"
+        :class="fix === 'escalate' ? 'aegis-fix-btn-chase' : 'role-secondary'"
+        :data-testid="`aegis-fix-btn-${ row.id }`"
+        :data-kind="fix"
+        @click="$emit('fix')"
+      >
+        {{ fix === 'escalate' ? copy.fix.needsChase : copy.fix.button }}
+      </button>
+    </div>
 
     <div
       v-if="expanded"
@@ -337,6 +355,20 @@ export default {
 }
 
 .aegis-card-gap-label { font-weight: 700; flex: none; }
+.aegis-card-gap-text { flex: 1; }
+
+.aegis-fix-btn {
+  flex: none;
+  align-self: center;
+  white-space: nowrap;
+}
+
+// "Needs Chase" is a stop sign, not a call to action: amber edge on the page colour.
+.aegis-fix-btn-chase {
+  border: 1px solid var(--warning);
+  background: var(--warning-banner-bg, var(--body-bg));
+  color: var(--body-text);
+}
 
 .aegis-card-body {
   padding: 4px 14px 14px;

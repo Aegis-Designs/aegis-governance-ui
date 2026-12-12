@@ -44,7 +44,17 @@ function splitRow(line) {
   let cur = '';
   let inCode = false;
 
-  for (const ch of line.trim().replace(/^\|/, '').replace(/\|$/, '')) {
+  const text = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+
+  for (let k = 0; k < text.length; k++) {
+    const ch = text[k];
+
+    // "\|" is a literal pipe in a markdown table cell (docs/gates.md writes shell pipes that way).
+    if (ch === '\\' && text[k + 1] === '|') {
+      cur += '|';
+      k++;
+      continue;
+    }
     if (ch === '`') {
       inCode = !inCode;
     }
@@ -311,6 +321,147 @@ function buildRow({ line, cells }, tree, readFile) {
   };
 }
 
+/** Escalation reasons: CLAUDE.md "Escalate to Chase" in the lab repo, one key each. */
+const ESCALATIONS = ['sub-processor', 'psa', 'neuvector-protect', 'support-line', 'data-tier', 'exposure'];
+const FIXES = {
+  pr: 'pr', checklist: 'checklist', 'needs chase': 'escalate'
+};
+
+/** Expand "G-KW-BP-1 to 5" into G-KW-BP-1 ... G-KW-BP-5; other ids pass through. */
+function expandGateIds(ids) {
+  return ids.flatMap((id) => {
+    const m = /^(.*?)(\d+) to (\d+)$/.exec(id);
+
+    if (!m) {
+      return [id];
+    }
+    const out = [];
+
+    for (let n = Number(m[2]); n <= Number(m[3]) && out.length < 50; n++) {
+      out.push(`${ m[1] }${ n }`);
+    }
+
+    return out;
+  });
+}
+
+const GATE_ID = /^([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\s*\/\s*([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*))?\s*(.*)$/;
+
+/**
+ * Every gate row of docs/gates.md ("| Gate | Command | Pass when | Status |" tables),
+ * keyed by gate id. A row named "NV-4 / G-EGRESS Shadow-AI egress" is filed under both ids.
+ */
+function parseGates(md) {
+  const gates = {};
+  let inTable = false;
+
+  for (const line of String(md || '').split('\n')) {
+    if (!line.trim().startsWith('|')) {
+      inTable = false;
+      continue;
+    }
+    const cells = splitRow(line);
+
+    if (/^gate$/i.test(plain(cells[0])) && /^command$/i.test(plain(cells[1] || ''))) {
+      inTable = true;
+      continue;
+    }
+    if (!inTable || /^-+$/.test(cells[0].replace(/[:\s]/g, ''))) {
+      continue;
+    }
+    const m = GATE_ID.exec(plain(cells[0]));
+
+    if (!m) {
+      continue;
+    }
+    const g = {
+      title: m[3] || '', command: plain(cells[1] || ''), passWhen: plain(cells[2] || '')
+    };
+
+    // The pass condition without its code spans, for the generator's word check only:
+    // a literal such as the label key pod-security.kubernetes.io/enforce is not UI wording.
+    Object.defineProperty(g, 'prose', { value: plain(String(cells[2] || '').replace(/`[^`]*`/g, ' ')), enumerable: false });
+
+    [m[1], m[2]].filter(Boolean).forEach((id) => {
+      if (!gates[id]) {
+        gates[id] = g;
+      }
+    });
+  }
+
+  return gates;
+}
+
+/**
+ * The optional "## Remediation" table of the matrix: per row, the open item, how it
+ * is fixed (PR, Checklist or Needs Chase), the gate that proves it, what done looks
+ * like and, for Needs Chase, which CLAUDE.md escalation it touches.
+ */
+function parseRemediation(md, gates, rowIds) {
+  const lines = md.split('\n');
+  const start = lines.findIndex((l) => /^##\s+Remediation/.test(l));
+
+  if (start < 0) {
+    return {};
+  }
+  let i = lines.findIndex((l, idx) => idx > start && l.trim().startsWith('|'));
+
+  if (i < 0) {
+    throw new Error('control-matrix.md: remediation table not found');
+  }
+  const header = splitRow(lines[i]).map((h) => plain(h).toLowerCase());
+  const want = ['#', 'open item', 'fix', 'proof gate', 'done when', 'escalation'];
+
+  if (want.some((w, idx) => header[idx] !== w)) {
+    throw new Error(`control-matrix.md: unexpected remediation columns: ${ header.join(' | ') }`);
+  }
+  const out = {};
+
+  for (i += 2; i < lines.length && lines[i].trim().startsWith('|'); i++) {
+    const [id, item, fixCell, proofCell, done, escCell] = splitRow(lines[i]);
+    const where = `control-matrix.md line ${ i + 1 }`;
+    const fix = FIXES[plain(fixCell).toLowerCase()];
+    const escalation = plain(escCell) === '-' ? null : plain(escCell);
+    const proof = expandGateIds(splitList(proofCell));
+
+    if (!rowIds.includes(id)) {
+      throw new Error(`${ where }: ${ id } is not a matrix row`);
+    }
+    if (!fix) {
+      throw new Error(`${ where }: fix must be PR, Checklist or Needs Chase`);
+    }
+    if (escalation && !ESCALATIONS.includes(escalation)) {
+      throw new Error(`${ where }: escalation must be one of ${ ESCALATIONS.join(', ') } or -`);
+    }
+    if ((fix === 'escalate') !== !!escalation) {
+      throw new Error(`${ where }: Needs Chase and an escalation go together`);
+    }
+    const unknown = proof.filter((g) => !gates[g]);
+
+    if (unknown.length) {
+      throw new Error(`${ where }: proof gate ${ unknown.join(', ') } is not in docs/gates.md`);
+    }
+    out[id] = {
+      item: plain(item), fix, proof, doneWhen: plain(done), escalation
+    };
+  }
+
+  return out;
+}
+
+/** Title, command and pass condition of every gate a row names, where docs/gates.md has it. */
+function gateInfo(ids, gates) {
+  const info = {};
+
+  expandGateIds(ids).forEach((id) => {
+    if (gates[id]) {
+      info[id] = gates[id];
+    }
+  });
+
+  return info;
+}
+
 module.exports = {
   TRACKED_KINDS,
   plain,
@@ -324,4 +475,9 @@ module.exports = {
   parseMatrix,
   splitRisk,
   buildRow,
+  ESCALATIONS,
+  expandGateIds,
+  parseGates,
+  parseRemediation,
+  gateInfo,
 };
