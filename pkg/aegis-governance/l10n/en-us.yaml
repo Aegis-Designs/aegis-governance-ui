@@ -1,0 +1,7 @@
+product:
+  # Side-menu name of the cluster-level product
+  aegis-governance: AI Governance
+
+aegis:
+  nav:
+    ledger: Ledger

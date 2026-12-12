@@ -1,0 +1,186 @@
+/**
+ * Every user-facing string the extension renders, in one place, so a humanizer
+ * pass and the banned-words test see all of it. The shell's own labels (product
+ * name, side menu entry) live in l10n/en-us.yaml.
+ *
+ * House rule: two words are banned (see __tests__/copy.test.ts). The words
+ * used are mode, reachable, Accepted, Attached, bundle Ready, declared, edited
+ * and restored.
+ */
+
+export const COPY = {
+  chip: {
+    typeMissing:    'type not found',
+    objectMissing:  'not found',
+    noStatus:       'no status yet',
+    declared:       'declared',
+    reachable:      'reachable',
+    notReachable:   'not reachable',
+    notActive:      'not active',
+    pending:        (spec: string, applied: string) => `${ spec } set, ${ applied } applied`,
+    accepted:       'Accepted',
+    attached:       'Attached',
+    notAccepted:    'not Accepted',
+    notAttached:    'not Attached',
+    statusBehind:   'status behind spec',
+    ready:          'Ready',
+    fail:           (n: number) => `${ n } fail`,
+    scanSummary:    (fail: number, warn: number) => `${ fail } fail, ${ warn } warn`,
+    phase:          (p: string) => p,
+  },
+  fact: {
+    mode:          'mode',
+    appliedMode:   'applied mode',
+    policyStatus:  'policy status',
+    generation:    'generation',
+    ancestor:      'ancestor',
+    policymode:    'NeuVector policy mode',
+    phase:         'phase',
+    version:       'version',
+    commit:        'synced commit',
+    bundle:        'bundle',
+    lastRun:       'last run',
+    total:         'controls checked',
+    observedGen:   'observed generation',
+    from:          'from',
+    status:        'status',
+  },
+  commitFrom: {
+    bundle:  (bundle: string, sha: string) => `bundle ${ bundle } @${ sha }`,
+    gitrepo: (repo: string, sha: string) => `GitRepo ${ repo } @${ sha } (its bundle has no commit label)`,
+    none:    'no synced commit found',
+  },
+  row: {
+    noClusterControl: 'none in the cluster, by nature',
+    noObjects:        'no object this page reads',
+  },
+  ledger: {
+    title:            'Ledger',
+    product:          'AI Governance',
+    synced:           'Synced',
+    bundlesReady:     (ready: number, total: number) => `Bundles Ready ${ ready }/${ total }`,
+    mapFrom:          (path: string, sha: string) => `Map from ${ path } @${ sha }`,
+    colRow:           'Row',
+    colRisk:          'Risk (OWASP LLM 2026)',
+    colControls:      'Controls (live)',
+    colBeat:          'Beat',
+    colGap:           'Gap',
+    notLocal:         'This map describes the local cluster. Open the Ledger from the local cluster to read its objects.',
+    fixtureBanner:    'Fixture mode: every object, commit and change on this page is fake demo data.',
+    rowsCount:        (n: number) => `${ n } rows`,
+    legend:           'Green: read from status and True. Blue: declared, nothing to read. Amber: read but not settled. Red: a condition reads False. Grey: missing data.',
+    noRepo:           'n/a',
+  },
+  drawer: {
+    close:        'Close',
+    files:        'Files',
+    objects:      'Objects',
+    declared:     'Declared budgets',
+    declaredNote: 'Parsed from the live spec. Requests are per minute, tokens per hour.',
+    guards:       'Request guards',
+    guardsNote:   'Read from the live spec of',
+    tenant:       'tenant',
+    requests:     'req/min',
+    burst:        'burst',
+    tokens:       'tokens/h',
+    fallback:     '(no key match)',
+    guardName:    'x-guardrail',
+    action:       'action',
+    httpStatus:   'status',
+    builtins:     'built-ins',
+    notShown:     'Not shown',
+    budgetLeft:   'Live budget left. It lives in proxy memory and response headers, not in Kubernetes.',
+    gates:        'Gates',
+    beat:         'Beat',
+    evidence:     'Evidence',
+    gap:          'Gap',
+    related:      'Also maps to',
+    id2025:       '2025 ID',
+    yaml:         'Live spec',
+    yamlPick:     'Pick an object to see its live spec.',
+    acceptedNote: 'Accepted and Attached mean the agentgateway controller took the policy and bound it. They do not show what the proxy did with any request.',
+    unresolved:   'not in the lab tree at the pinned commit',
+    linkTitle:    'Open this file on GitHub at the pinned commit',
+    noFiles:      'No file paths in this row.',
+  },
+  strip: {
+    title:       'Session',
+    simulating:  'Revert pending',
+    since:       (time: string, n: number) => `Watching ${ n } objects since ${ time }. No change seen yet.`,
+    edited:      'EDITED',
+    restored:    'RESTORED',
+    added:       'ADDED',
+    removed:     'REMOVED',
+    commit:      'COMMIT',
+    modified:    'FLEET',
+    gen:         (a?: number, b?: number) => (a !== undefined && b !== undefined ? `gen ${ a } to ${ b }` : ''),
+    specDiffers: 'spec differs from the load copy',
+    specAgain:   'spec changed again',
+    specLoad:    'spec matches the load copy again',
+    race:        'spec changed twice between two watch events and now matches the load copy',
+    raceEdited:  'spec changed between two watch events and still differs from the load copy',
+    appeared:    'appeared after the page loaded',
+    vanished:    'no longer in the cluster',
+    commitMoved: (from: string, to: string) => `synced commit moved from ${ from } to ${ to }`,
+    modifiedOn:  (n: number) => `Fleet records ${ n } modified resource${ n === 1 ? '' : 's' }`,
+    modifiedOff: 'Fleet no longer records a modified resource',
+    simulate:    'Simulate an edit and its revert',
+    clear:       'Clear',
+  },
+  popover: {
+    rows:      'Ledger rows',
+    noRows:    'No ledger row names this object.',
+    openRow:   'Open in the Ledger',
+    facts:     'Read from the cluster',
+  },
+  card: {
+    title:    'AI governance',
+    open:     'Open the Ledger',
+    counts:   (ok: number, info: number, warn: number, error: number, none: number) => `${ ok } green, ${ info } blue, ${ warn } amber, ${ error } red, ${ none } grey`,
+  },
+  column: { label: 'In force' },
+  map:    {
+    status: (state?: string) => {
+      switch (state) {
+      case 'loading':
+      case undefined:
+        return 'Reading the control map from the cluster.';
+      case 'missing':
+        return 'No control map in this cluster: ConfigMap cattle-ui-plugin-system/aegis-governance-controls is not there. Nothing is shown rather than guessed.';
+      case 'invalid':
+        return 'The control map ConfigMap is there but its controls.json does not parse as a map this version reads. Nothing is shown rather than guessed.';
+      default:
+        return 'The control map ConfigMap could not be read (check that you may read ConfigMaps in cattle-ui-plugin-system). Nothing is shown rather than guessed.';
+      }
+    },
+  },
+  tenant: {
+    quota:           'quota',
+    cpu:             (used: string, hard: string) => `quota ${ used }/${ hard } CPU`,
+    noQuota:         'no quota in this namespace',
+    notRead:         'not read yet',
+    unbound:         'no namespace bound',
+    unboundNote:     (vcp: string) => `${ vcp }: no namespace carries its policy label, so no quota is bound to it.`,
+    notLoaded:       'Namespaces, quotas, LimitRanges or k3k Clusters could not be read, so tenant detail is missing.',
+    mismatch:        (applied: string) => `label and k3k disagree (k3k applied ${ applied })`,
+    maxPerContainer: 'max per container',
+    applied:         'k3k applied policy',
+    title:           'Tenant namespaces',
+    note:            'Read from the ResourceQuota and LimitRange k3k made in each namespace bound to the policy. Used against hard, live.',
+    namespace:       'namespace',
+    resource:        'resource',
+    used:            'used',
+    hard:            'hard',
+    binding:         'bound by label policy.k3k.io/policy-name',
+  },
+  audit: {
+    fact:     'audit (openreports)',
+    counts:   (fail: number, pass: number) => `${ fail } fail, ${ pass } pass`,
+    failIn:   'fail in',
+    title:    'Audit findings',
+    note:     'From the Kubewarden audit scanner (openreports Reports, rescanned every 15 minutes). They describe resources already running, not what admission did. The scanner ignores matchConditions, so k3k-* namespaces show FAILs for k3k system pods that admission lets through.',
+    header:   (fail: number, pass: number, reports: number) => `Audit: ${ fail } fail, ${ pass } pass in ${ reports } reports`,
+    none:     'No audit result names this policy yet.',
+    policy:   'policy',
+  },
+};

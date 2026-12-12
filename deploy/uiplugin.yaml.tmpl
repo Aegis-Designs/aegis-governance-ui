@@ -1,0 +1,21 @@
+# UIPlugin for aegis-governance, pinned to one commit of this repo.
+# Render with: scripts/render-uiplugin.sh <40-hex commit>
+# Both URLs carry the same commit, so the JavaScript Rancher caches cannot move.
+# Rancher tries compressedEndpoint first and falls back to endpoint + files.txt.
+apiVersion: catalog.cattle.io/v1
+kind: UIPlugin
+metadata:
+  name: aegis-governance
+  namespace: cattle-ui-plugin-system
+spec:
+  plugin:
+    name: aegis-governance
+    version: "@VERSION@"
+    endpoint: https://raw.githubusercontent.com/@REPO@/@COMMIT@/extensions/aegis-governance/@VERSION@
+    compressedEndpoint: https://raw.githubusercontent.com/@REPO@/@COMMIT@/extensions/aegis-governance/@VERSION@.tgz
+    noCache: false
+    noAuth: false
+    metadata:
+      catalog.cattle.io/display-name: Aegis Governance
+      catalog.cattle.io/rancher-version: ">= 2.13.0"
+      catalog.cattle.io/ui-extensions-version: ">= 3.0.0 < 4.0.0"

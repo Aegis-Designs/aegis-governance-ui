@@ -1,0 +1,803 @@
+{
+  "generatedBy": "hand-written sample (fixture mode only)",
+  "source": {
+    "repo": "example/sample-lab",
+    "path": "docs/control-matrix.md",
+    "commit": "5a3b1e5a3b1e5a3b1e5a3b1e5a3b1e5a3b1e5a3b",
+    "committedAt": "2026-01-01T00:00:00Z"
+  },
+  "rows": [
+    {
+      "id": "C01",
+      "line": 1,
+      "risk": "LLM01:2026 Prompt Injection",
+      "related": "",
+      "id2025": "LLM01:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "1",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-01"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/gateway/sample-guardrails.yaml",
+          "path": "policies/gateway/sample-guardrails.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/network/model-rule.yaml",
+          "path": "policies/network/model-rule.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/network/waf.yaml",
+          "path": "policies/network/waf.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "agentgateway.dev.agentgatewaypolicy",
+          "kind": "AgentgatewayPolicy",
+          "name": "sample-guardrails",
+          "namespace": "sample-gateway",
+          "file": "policies/gateway/sample-guardrails.yaml"
+        },
+        {
+          "type": "neuvector.com.nvwafsecurityrule",
+          "kind": "NvWafSecurityRule",
+          "name": "sample-waf",
+          "namespace": null,
+          "file": "policies/network/waf.yaml"
+        },
+        {
+          "type": "neuvector.com.nvsecurityrule",
+          "kind": "NvSecurityRule",
+          "name": "nv.sample-model.sample-chat",
+          "namespace": "sample-chat",
+          "file": "policies/network/model-rule.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C02",
+      "line": 2,
+      "risk": "LLM02:2026 Sensitive Information Disclosure",
+      "related": "",
+      "id2025": "LLM02:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "1",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-02"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/gateway/sample-guardrails.yaml",
+          "path": "policies/gateway/sample-guardrails.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/network/dlp.yaml",
+          "path": "policies/network/dlp.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "agentgateway.dev.agentgatewaypolicy",
+          "kind": "AgentgatewayPolicy",
+          "name": "sample-guardrails",
+          "namespace": "sample-gateway",
+          "file": "policies/gateway/sample-guardrails.yaml"
+        },
+        {
+          "type": "neuvector.com.nvdlpsecurityrule",
+          "kind": "NvDlpSecurityRule",
+          "name": "sample-dlp",
+          "namespace": null,
+          "file": "policies/network/dlp.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C03",
+      "line": 3,
+      "risk": "LLM03:2026 Excessive Agency",
+      "related": "",
+      "id2025": "LLM06:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "2",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-03"
+      ],
+      "gap": "Sample gap text.",
+      "files": [
+        {
+          "token": "policies/network/mcp-rule.yaml",
+          "path": "policies/network/mcp-rule.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "neuvector.com.nvsecurityrule",
+          "kind": "NvSecurityRule",
+          "name": "nv.sample-mcp.sample-tools",
+          "namespace": "sample-tools",
+          "file": "policies/network/mcp-rule.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C04",
+      "line": 4,
+      "risk": "LLM04:2026 Supply Chain",
+      "related": "",
+      "id2025": "LLM03:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "2",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-04"
+      ],
+      "gap": "Sample gap text.",
+      "files": [
+        {
+          "token": "policies/admission/sample-baseline.yaml",
+          "path": "policies/admission/sample-baseline.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/admission/sample-signed-images.yaml",
+          "path": "policies/admission/sample-signed-images.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/admission/sample-trusted-registries.yaml",
+          "path": "policies/admission/sample-trusted-registries.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-trusted-registries",
+          "namespace": null,
+          "file": "policies/admission/sample-trusted-registries.yaml"
+        },
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-signed-images",
+          "namespace": null,
+          "file": "policies/admission/sample-signed-images.yaml"
+        },
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicygroup",
+          "kind": "ClusterAdmissionPolicyGroup",
+          "name": "sample-baseline",
+          "namespace": null,
+          "file": "policies/admission/sample-baseline.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C05",
+      "line": 5,
+      "risk": "LLM05:2026 Data and Model Poisoning",
+      "related": "",
+      "id2025": "LLM04:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "3",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-05"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/network/model-rule.yaml",
+          "path": "policies/network/model-rule.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "neuvector.com.nvsecurityrule",
+          "kind": "NvSecurityRule",
+          "name": "nv.sample-model.sample-chat",
+          "namespace": "sample-chat",
+          "file": "policies/network/model-rule.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C06",
+      "line": 6,
+      "risk": "LLM06:2026 Unbounded Consumption",
+      "related": "",
+      "id2025": "LLM10:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "3",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-06"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/admission/sample-no-gpu.yaml",
+          "path": "policies/admission/sample-no-gpu.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/gateway/sample-budgets.yaml",
+          "path": "policies/gateway/sample-budgets.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/sandbox/vcp.yaml",
+          "path": "tenants/sandbox/vcp.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/tenant-a/vcp.yaml",
+          "path": "tenants/tenant-a/vcp.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/tenant-b/vcp.yaml",
+          "path": "tenants/tenant-b/vcp.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "agentgateway.dev.agentgatewaypolicy",
+          "kind": "AgentgatewayPolicy",
+          "name": "sample-budgets",
+          "namespace": "sample-gateway",
+          "file": "policies/gateway/sample-budgets.yaml"
+        },
+        {
+          "type": "k3k.io.virtualclusterpolicy",
+          "kind": "VirtualClusterPolicy",
+          "name": "sample-tenant-a",
+          "namespace": null,
+          "file": "tenants/tenant-a/vcp.yaml"
+        },
+        {
+          "type": "k3k.io.virtualclusterpolicy",
+          "kind": "VirtualClusterPolicy",
+          "name": "sample-tenant-b",
+          "namespace": null,
+          "file": "tenants/tenant-b/vcp.yaml"
+        },
+        {
+          "type": "k3k.io.virtualclusterpolicy",
+          "kind": "VirtualClusterPolicy",
+          "name": "sample-sandbox",
+          "namespace": null,
+          "file": "tenants/sandbox/vcp.yaml"
+        },
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-no-gpu",
+          "namespace": null,
+          "file": "policies/admission/sample-no-gpu.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C07",
+      "line": 7,
+      "risk": "LLM07:2026 Misinformation",
+      "related": "",
+      "id2025": "LLM09:2025",
+      "nist": "",
+      "noClusterControl": true,
+      "beat": "4",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-07"
+      ],
+      "gap": "Sample gap text.",
+      "files": [],
+      "objects": [],
+      "skipped": []
+    },
+    {
+      "id": "C08",
+      "line": 8,
+      "risk": "LLM08:2026 Hidden Context Exposure",
+      "related": "",
+      "id2025": "LLM07:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "4",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-08"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/gateway/sample-guardrails.yaml",
+          "path": "policies/gateway/sample-guardrails.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "agentgateway.dev.agentgatewaypolicy",
+          "kind": "AgentgatewayPolicy",
+          "name": "sample-guardrails",
+          "namespace": "sample-gateway",
+          "file": "policies/gateway/sample-guardrails.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C09",
+      "line": 9,
+      "risk": "LLM09:2026 Vector and Embedding Weaknesses",
+      "related": "",
+      "id2025": "LLM08:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "4",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-09"
+      ],
+      "gap": "",
+      "files": [],
+      "objects": [],
+      "skipped": []
+    },
+    {
+      "id": "C10",
+      "line": 10,
+      "risk": "LLM10:2026 Improper Output Handling",
+      "related": "",
+      "id2025": "LLM05:2025",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "5",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-10"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/gateway/sample-guardrails.yaml",
+          "path": "policies/gateway/sample-guardrails.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/network/model-rule.yaml",
+          "path": "policies/network/model-rule.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "agentgateway.dev.agentgatewaypolicy",
+          "kind": "AgentgatewayPolicy",
+          "name": "sample-guardrails",
+          "namespace": "sample-gateway",
+          "file": "policies/gateway/sample-guardrails.yaml"
+        },
+        {
+          "type": "neuvector.com.nvsecurityrule",
+          "kind": "NvSecurityRule",
+          "name": "nv.sample-model.sample-chat",
+          "namespace": "sample-chat",
+          "file": "policies/network/model-rule.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C11",
+      "line": 11,
+      "risk": "Sample platform control 11",
+      "related": "",
+      "id2025": "n/a",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "5",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-11"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/network/egress.yaml",
+          "path": "policies/network/egress.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/network/groups.yaml",
+          "path": "policies/network/groups.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/network/left-out.yaml",
+          "path": "policies/network/left-out.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "neuvector.com.nvclustersecurityrule",
+          "kind": "NvClusterSecurityRule",
+          "name": "sample-egress-guard",
+          "namespace": null,
+          "file": "policies/network/egress.yaml"
+        },
+        {
+          "type": "neuvector.com.nvgroupdefinition",
+          "kind": "NvGroupDefinition",
+          "name": "sample-public-model-apis",
+          "namespace": "sample-security",
+          "file": "policies/network/groups.yaml"
+        },
+        {
+          "type": "neuvector.com.nvsecurityrule",
+          "kind": "NvSecurityRule",
+          "name": "nv.sample-left-out.sample-tools",
+          "namespace": "sample-tools",
+          "file": "policies/network/left-out.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C12",
+      "line": 12,
+      "risk": "Sample platform control 12",
+      "related": "",
+      "id2025": "n/a",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "6",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-12"
+      ],
+      "gap": "Sample gap text.",
+      "files": [
+        {
+          "token": "tenants/sandbox/cluster.yaml",
+          "path": "tenants/sandbox/cluster.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/sandbox/vcp.yaml",
+          "path": "tenants/sandbox/vcp.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/tenant-a/cluster.yaml",
+          "path": "tenants/tenant-a/cluster.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/tenant-a/vcp.yaml",
+          "path": "tenants/tenant-a/vcp.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/tenant-b/cluster.yaml",
+          "path": "tenants/tenant-b/cluster.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "tenants/tenant-b/vcp.yaml",
+          "path": "tenants/tenant-b/vcp.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "k3k.io.virtualclusterpolicy",
+          "kind": "VirtualClusterPolicy",
+          "name": "sample-tenant-a",
+          "namespace": null,
+          "file": "tenants/tenant-a/vcp.yaml"
+        },
+        {
+          "type": "k3k.io.virtualclusterpolicy",
+          "kind": "VirtualClusterPolicy",
+          "name": "sample-tenant-b",
+          "namespace": null,
+          "file": "tenants/tenant-b/vcp.yaml"
+        },
+        {
+          "type": "k3k.io.virtualclusterpolicy",
+          "kind": "VirtualClusterPolicy",
+          "name": "sample-sandbox",
+          "namespace": null,
+          "file": "tenants/sandbox/vcp.yaml"
+        },
+        {
+          "type": "k3k.io.cluster",
+          "kind": "Cluster",
+          "name": "tenant-a",
+          "namespace": "sample-tenant-a-ns",
+          "file": "tenants/tenant-a/cluster.yaml"
+        },
+        {
+          "type": "k3k.io.cluster",
+          "kind": "Cluster",
+          "name": "tenant-b",
+          "namespace": "sample-tenant-b-ns",
+          "file": "tenants/tenant-b/cluster.yaml"
+        },
+        {
+          "type": "k3k.io.cluster",
+          "kind": "Cluster",
+          "name": "sandbox",
+          "namespace": "sample-sandbox-ns",
+          "file": "tenants/sandbox/cluster.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C13",
+      "line": 13,
+      "risk": "Sample platform control 13",
+      "related": "",
+      "id2025": "n/a",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "6",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-13"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/admission/sample-no-privileged.yaml",
+          "path": "policies/admission/sample-no-privileged.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/admission/sample-non-root-audit.yaml",
+          "path": "policies/admission/sample-non-root-audit.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/admission/sample-readonly-rootfs-audit.yaml",
+          "path": "policies/admission/sample-readonly-rootfs-audit.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-no-privileged",
+          "namespace": null,
+          "file": "policies/admission/sample-no-privileged.yaml"
+        },
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-non-root-audit",
+          "namespace": null,
+          "file": "policies/admission/sample-non-root-audit.yaml"
+        },
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-readonly-rootfs-audit",
+          "namespace": null,
+          "file": "policies/admission/sample-readonly-rootfs-audit.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C14",
+      "line": 14,
+      "risk": "Sample platform control 14",
+      "related": "",
+      "id2025": "n/a",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "7",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-14"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "policies/gateway/sample-tracing.yaml",
+          "path": "policies/gateway/sample-tracing.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "sample/gitrepos.yaml",
+          "path": "sample/gitrepos.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "fleet.cattle.io.gitrepo",
+          "kind": "GitRepo",
+          "name": "sample-platform",
+          "namespace": "fleet-local",
+          "file": "sample/gitrepos.yaml"
+        },
+        {
+          "type": "fleet.cattle.io.gitrepo",
+          "kind": "GitRepo",
+          "name": "sample-tenants",
+          "namespace": "fleet-local",
+          "file": "sample/gitrepos.yaml"
+        },
+        {
+          "type": "fleet.cattle.io.gitrepo",
+          "kind": "GitRepo",
+          "name": "sample-apps",
+          "namespace": "fleet-local",
+          "file": "sample/gitrepos.yaml"
+        },
+        {
+          "type": "fleet.cattle.io.gitrepo",
+          "kind": "GitRepo",
+          "name": "sample-observability",
+          "namespace": "fleet-local",
+          "file": "sample/gitrepos.yaml"
+        },
+        {
+          "type": "agentgateway.dev.agentgatewaypolicy",
+          "kind": "AgentgatewayPolicy",
+          "name": "sample-tracing",
+          "namespace": "sample-gateway",
+          "file": "policies/gateway/sample-tracing.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C15",
+      "line": 15,
+      "risk": "Sample platform control 15",
+      "related": "",
+      "id2025": "n/a",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "7",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-15"
+      ],
+      "gap": "",
+      "files": [
+        {
+          "token": "compliance/clusterscan.yaml",
+          "path": "compliance/clusterscan.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "compliance.cattle.io.clusterscan",
+          "kind": "ClusterScan",
+          "name": "sample-cis-scan",
+          "namespace": null,
+          "file": "compliance/clusterscan.yaml"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C16",
+      "line": 16,
+      "risk": "Sample platform control 16",
+      "related": "",
+      "id2025": "n/a",
+      "nist": "",
+      "noClusterControl": false,
+      "beat": "8",
+      "evidence": "Sample evidence.",
+      "gates": [
+        "SAMPLE-16"
+      ],
+      "gap": "Sample gap text.",
+      "files": [
+        {
+          "token": "policies/admission/sample-blueprint-allowlist.yaml",
+          "path": "policies/admission/sample-blueprint-allowlist.yaml",
+          "kind": "file",
+          "resolved": true
+        },
+        {
+          "token": "policies/admission/sample-blueprint-writers-audit.yaml",
+          "path": "policies/admission/sample-blueprint-writers-audit.yaml",
+          "kind": "file",
+          "resolved": true
+        }
+      ],
+      "objects": [
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-blueprint-allowlist",
+          "namespace": null,
+          "file": "policies/admission/sample-blueprint-allowlist.yaml"
+        },
+        {
+          "type": "policies.kubewarden.io.clusteradmissionpolicy",
+          "kind": "ClusterAdmissionPolicy",
+          "name": "sample-blueprint-writers-audit",
+          "namespace": null,
+          "file": "policies/admission/sample-blueprint-writers-audit.yaml"
+        }
+      ],
+      "skipped": []
+    }
+  ]
+}

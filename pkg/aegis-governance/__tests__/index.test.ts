@@ -1,0 +1,67 @@
+import { IPlugin } from '@shell/core/types';
+import extension from '../index';
+import packageJson from '../package.json';
+import { COLUMN_TYPES, FORMATTER, TYPES } from '../types';
+
+/**
+ * Stands in for the dashboard's extension manager. Any method index.ts calls is
+ * answered with a jest mock the first time it is read.
+ */
+const mockPlugin = (): IPlugin => {
+  const mocks: Record<string | symbol, unknown> = {};
+
+  return new Proxy({} as Record<string | symbol, unknown>, {
+    get(target, prop) {
+      if (prop in target) {
+        return target[prop];
+      }
+      mocks[prop] = mocks[prop] || jest.fn();
+
+      return mocks[prop];
+    }
+  }) as unknown as IPlugin;
+};
+
+describe('extension entry point', () => {
+  const plugin = mockPlugin();
+
+  extension(plugin);
+
+  it('exposes the package.json metadata', () => {
+    expect(plugin.metadata).toStrictEqual(packageJson);
+  });
+
+  it('declares the annotations Rancher checks before loading', () => {
+    expect(packageJson.rancher.annotations['catalog.cattle.io/ui-extensions-version']).toBe('>= 3.0.0 < 4.0.0');
+    expect(packageJson.rancher.annotations).not.toHaveProperty('catalog.cattle.io/prime-only');
+  });
+
+  it('adds the column to the three policy lists only', () => {
+    expect(COLUMN_TYPES).toEqual([TYPES.CAP, TYPES.CAPG, TYPES.AGPOL]);
+    expect(plugin.addTableColumn).toHaveBeenCalledWith('resource-list', { resource: COLUMN_TYPES }, expect.objectContaining({ formatter: FORMATTER, label: 'In force' }));
+  });
+
+  it('adds the hidden prefetch panel on the same lists', () => {
+    expect(plugin.addPanel).toHaveBeenCalledWith('resource-list', { resource: COLUMN_TYPES }, expect.objectContaining({ component: expect.any(Function) }));
+  });
+
+  it('registers the aegis store, the product, the routes and the local dashboard card', () => {
+    expect(plugin.addDashboardStore).toHaveBeenCalledWith('aegis', expect.any(Object), { namespace: 'aegis' });
+    expect(plugin.addProduct).toHaveBeenCalledTimes(1);
+    expect(plugin.addRoutes).toHaveBeenCalledTimes(1);
+    expect(plugin.addCard).toHaveBeenCalledWith('cluster-dashboard-card', { cluster: ['local'] }, expect.objectContaining({ component: expect.any(Function) }));
+  });
+});
+
+describe('product', () => {
+  it('is a cluster-level DSL product', () => {
+    const calls: any = {};
+    const dsl = new Proxy({}, { get: (_, k: string) => (arg: any) => (calls[k] = arg) });
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const product = require('../product');
+
+    product.init({ DSL: () => dsl }, {});
+    expect(calls.product).toMatchObject({ inStore: 'cluster', inExplorer: true });
+    expect(calls.virtualType.route.name).toBe('c-cluster-aegis-governance-ledger');
+  });
+});
