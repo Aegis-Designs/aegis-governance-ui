@@ -250,6 +250,121 @@ export const COPY = {
       exposure:            'exposing the box beyond the LAN',
     } as Record<string, string>,
   },
+  factory: {
+    title:         'Software Factory',
+    mapFrom:       (path: string, sha: string) => `Changes from ${ path } @${ sha }`,
+    notLocal:      'The change map describes the local cluster. Open the Software Factory from the local cluster to read its objects.',
+    fixtureBanner: 'Fixture mode: every change, object, commit and link on this page is fake demo data.',
+    intro:         'One card per change record in Git, in the lane of the station it has reached. The status field comes from Git; every coloured reading comes from a live object. Nothing on this page writes.',
+    count:         (n: number) => (n === 1 ? '1 change' : `${ n } changes`),
+    empty:         'No change records yet. A record is factory/changes/<id>/change.yaml in Git.',
+    emptyLane:     'none',
+    planned:       'planned',
+    stations:      {
+      intake:  'Intake',
+      plan:    'Plan',
+      build:   'Build',
+      test:    'Test',
+      secure:  'Secure',
+      review:  'Review',
+      release: 'Release',
+      operate: 'Operate',
+      govern:  'Govern',
+    } as Record<string, string>,
+    reads: {
+      intake:  'GitHub issue named in the record',
+      plan:    'change record in Git',
+      build:   'status field, branch factory/<id>',
+      test:    'preview GitRepo and its bundle (Fleet)',
+      secure:  'admission and runtime objects of Ledger rows that cite the change\'s gates',
+      review:  'status field (the PR is on GitHub)',
+      release: 'downstream GitRepos (Fleet)',
+      operate: 'the tenant\'s virtual cluster (k3k)',
+      govern:  'Ledger rows that cite the change\'s gates',
+    } as Record<string, string>,
+    plannedBoxes: {
+      build: { title: 'Build and sign image', note: 'cosign signature and a syft SBOM in CI, for Aegis images only. Not built yet.' },
+      test:  { title: 'In-cluster CI', note: 'Tests that run inside the preview. No runner is chosen yet.' },
+    } as Record<string, { title: string; note: string }>,
+    status: {
+      requested: 'requested',
+      planned:   'planned',
+      building:  'building',
+      review:    'in review',
+      preview:   'preview',
+      released:  'released',
+      closed:    'closed',
+      rejected:  'rejected',
+    } as Record<string, string>,
+    example:  'example',
+    author:   { agent: 'agent', human: 'human' } as Record<string, string>,
+    track:    (id: string) => `Stations of ${ id }`,
+    open:     'Show stations',
+    hide:     'Hide stations',
+    links:    {
+      spec:          'Spec',
+      record:        'Record',
+      branch:        'Branch',
+      pulls:         'Pull request',
+      issue:         (n: number) => `Issue #${ n }`,
+      observability: 'SUSE Observability',
+      ledger:        (id: string) => `Ledger ${ id }`,
+    },
+    fact: {
+      record:    'record',
+      spec:      'spec',
+      branch:    'branch',
+      namespace: 'preview namespace',
+      expires:   'expires',
+      tenant:    'virtual cluster',
+    },
+    read: {
+      issue:           (n: number) => `issue #${ n }`,
+      noIssue:         'no issue named',
+      record:          (sha: string) => `record in Git @${ sha }`,
+      rejected:        'rejected',
+      building:        'building on its branch',
+      handedOver:      'branch handed over',
+      notYet:          'not reached',
+      noPreview:       'no preview asked for',
+      loading:         'not read yet',
+      noPreviewRepo:   'GitRepo factory-previews not found',
+      noBundle:        'no preview bundle yet',
+      noBundleNow:     'no preview bundle',
+      expired:         'preview past its expiry: teardown owed',
+      previewReady:    'preview bundle Ready',
+      previewNotReady: 'preview bundle not Ready',
+      noGates:         'no gate named in the record',
+      noLedger:        'control map not read',
+      noAdmissionRow:  (gates: string) => `no admission or runtime object in a Ledger row citing ${ gates }`,
+      admission:       (objects: number, rows: number) => `${ objects } object${ objects === 1 ? '' : 's' } in ${ rows } Ledger row${ rows === 1 ? '' : 's' }`,
+      inReview:        'in review',
+      merged:          'merged',
+      noDownstream:    'no downstream GitRepo found',
+      synced:          (ready: number, total: number) => `GitRepos Ready ${ ready }/${ total }`,
+      noTenant:        (t: string) => `virtual cluster ${ t } not found`,
+      tenantOnly:      (text: string) => `tenant ${ text }, nothing of this change runs yet`,
+      tenant:          (text: string) => `tenant ${ text }`,
+      noRow:           (gates: string) => `no Ledger row cites ${ gates }`,
+      rows:            (ids: string) => `Ledger ${ ids }`,
+    },
+    map: {
+      status: (state?: string) => {
+        switch (state) {
+        case 'loading':
+        case undefined:
+          return 'Reading the change map from the cluster.';
+        case 'missing':
+          return 'No change map in this cluster: ConfigMap cattle-ui-plugin-system/aegis-factory-changes is not there. Nothing is shown rather than guessed.';
+        case 'invalid':
+          return 'The change map ConfigMap is there but its changes.json does not parse as a map this version reads. Nothing is shown rather than guessed.';
+        default:
+          return 'The change map ConfigMap could not be read (check that you may read ConfigMaps in cattle-ui-plugin-system). Nothing is shown rather than guessed.';
+        }
+      },
+      ledgerNote: 'The Secure and Govern stations read the control map too. Without it they stay grey.',
+    },
+  },
   column: { label: 'In force' },
   map:    {
     status: (state?: string) => {

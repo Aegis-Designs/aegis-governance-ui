@@ -1,5 +1,6 @@
+import Factory from '../pages/Factory.vue';
 import Ledger from '../pages/Ledger.vue';
-import { LEDGER_PAGE, PRODUCT } from '../types';
+import { FACTORY_PAGE, LEDGER_PAGE, PRODUCT } from '../types';
 
 const meta = { product: PRODUCT, pkg: PRODUCT };
 
@@ -24,6 +25,12 @@ const routes = [
     name:      `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`,
     path:      `/c/:cluster/${ PRODUCT_SEGMENT }/${ LEDGER_PAGE }`,
     component: Ledger,
+    meta,
+  },
+  {
+    name:      `c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`,
+    path:      `/c/:cluster/${ PRODUCT_SEGMENT }/${ FACTORY_PAGE }`,
+    component: Factory,
     meta,
   },
 ];

@@ -90,3 +90,8 @@ One `openreports.io/v1alpha1` Report per scanned resource, labelled `app.kuberne
 - Whether a hand edit and Fleet's `correctDrift` revert reach the browser as two watch events, and whether Fleet writes `modifiedStatus` in between.
 - `yarn dev` with shell 3.0.12 against Rancher 2.15.4 (shell 3.0.12-rc.7 in tree).
 - The `objectset.rio.cattle.io/id` suffix was checked on one object only.
+
+## Software Factory reads (0.4.0)
+
+- Preview bundle: Fleet names a bundle after its GitRepo and path, with `/` turned into `-`, so the page looks in `fleet-default` for a Bundle labelled `fleet.cattle.io/repo-name: factory-previews` whose name ends in `factory-previews-<id>`. UNVERIFIED on a live cluster: no preview GitRepo existed when 0.4.0 shipped.
+- Tenant: the k3k `Cluster` whose `metadata.name` equals the record's `tenant`, in any namespace.

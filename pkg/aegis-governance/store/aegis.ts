@@ -17,11 +17,12 @@
  * module into a core store module.
  */
 import {
-  ControlsState, KObj, STORE, TimelineEvent, TypeState, TYPES
+  ControlsState, KObj, LOCAL_CLUSTER, STORE, TimelineEvent, TypeState, TYPES
 } from '../types';
 import { DriftState, emptyDrift, observeList } from '../utils/drift';
 import { buildFixtures, editedGuardrails, SAMPLE_GUARDRAILS } from '../utils/fixtures';
 import { controlsFromConfigMap, CONTROLS_ID, fixtureModeRequested } from '../utils/source';
+import { FACTORY_ID } from '../utils/factory';
 import { typesIn } from '../utils/ledger';
 
 export const MAX_EVENTS = 200;
@@ -37,6 +38,8 @@ export interface AegisState {
   clusterId: string | null;
   typeState: Record<string, TypeState>;
   controlsState?: ControlsState;
+  /** Load state of the change map ConfigMap (Factory page, 0.4.0). */
+  factoryState?: ControlsState;
   live: Session;
   fx: Session;
   fixtureMode: boolean;
@@ -75,6 +78,12 @@ export const getters = {
   /** Type state of the live cluster store, whatever the mode. */
   liveTypeStateFor:  (state: AegisState) => (type: string): TypeState | undefined => state.typeState[type],
   controlsLoadState: (state: AegisState) => state.controlsState,
+  factoryLoadState:  (state: AegisState) => state.factoryState,
+  /**
+   * The product's ifGetter (D-79): true only on the `local` cluster. Read as a
+   * root getter, `aegis/onLocalCluster`, by the shell's activeProducts.
+   */
+  onLocalCluster:    (_state: AegisState, _getters: any, _rootState: any, rootGetters: any): boolean => rootGetters?.clusterId === LOCAL_CLUSTER,
   isFixtureMode:     (state: AegisState) => state.fixtureMode,
   isSimulating:      (state: AegisState) => !!state.simulating,
   fixtureList:       (state: AegisState) => (type: string): KObj[] => state.fixtures[type] || [],
@@ -92,6 +101,7 @@ export const mutations = {
       state.clusterId = clusterId;
       state.typeState = {};
       state.controlsState = undefined;
+      state.factoryState = undefined;
       state.live = emptySession();
     }
   },
@@ -106,6 +116,10 @@ export const mutations = {
 
   setControlsState(state: AegisState, value: ControlsState) {
     state.controlsState = value;
+  },
+
+  setFactoryState(state: AegisState, value: ControlsState) {
+    state.factoryState = value;
   },
 
   noteWarned(state: AegisState, type: string) {
@@ -170,8 +184,8 @@ export const actions = {
   async prefetch({
     state, commit, rootGetters, dispatch
   }: any, {
-    types, live = false, allowFixtureSwitch = false, controls = false
-  }: { types: string[]; live?: boolean; allowFixtureSwitch?: boolean; controls?: boolean }) {
+    types, live = false, allowFixtureSwitch = false, controls = false, factory = false
+  }: { types: string[]; live?: boolean; allowFixtureSwitch?: boolean; controls?: boolean; factory?: boolean }) {
     if (allowFixtureSwitch) {
       const want = fixtureModeRequested();
 
@@ -184,6 +198,10 @@ export const actions = {
     }
     commit('bindCluster', rootGetters?.clusterId ?? null);
 
+    // The change map names no types; it is read like the control map, by id.
+    if (factory) {
+      await dispatch('loadFactory');
+    }
     // The control map first: the types it names are listed with the rest.
     if (controls) {
       await dispatch('loadControls');
@@ -251,6 +269,34 @@ export const actions = {
       if (!state.warned.controls) {
         commit('noteWarned', 'controls');
         console.warn(`[aegis-governance] control map ConfigMap ${ CONTROLS_ID } not readable; the Ledger stays empty`, e); // eslint-disable-line no-console
+      }
+    }
+  },
+
+  /**
+   * Read the change map ConfigMap (Factory page) the same way: one cluster/find,
+   * which opens a watch on that one object. A 404 is "missing".
+   */
+  async loadFactory({
+    state, commit, rootGetters, dispatch
+  }: any) {
+    const byId = rootGetters['cluster/byId'];
+    const have = typeof byId === 'function' && byId(TYPES.CONFIGMAP, FACTORY_ID);
+
+    if (state.factoryState === 'loading' || (state.factoryState === 'ready' && have)) {
+      return;
+    }
+    commit('setFactoryState', 'loading');
+    try {
+      await dispatch('cluster/find', { type: TYPES.CONFIGMAP, id: FACTORY_ID }, { root: true });
+      commit('setFactoryState', 'ready');
+    } catch (e: any) {
+      const code = e?.status ?? e?._status ?? e?.code;
+
+      commit('setFactoryState', code === 404 || code === 'NotFound' ? 'missing' : 'error');
+      if (!state.warned.factory) {
+        commit('noteWarned', 'factory');
+        console.warn(`[aegis-governance] change map ConfigMap ${ FACTORY_ID } not readable; the Factory page stays empty`, e); // eslint-disable-line no-console
       }
     }
   },

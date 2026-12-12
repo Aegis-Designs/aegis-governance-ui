@@ -4,7 +4,7 @@
  * from the live object.
  */
 import {
-  Chip, ControlObject, ControlRow, ControlsDoc, KObj, Tone, TypeState, TYPES
+  Chip, ControlObject, ControlRow, ControlsDoc, KObj, MAP_TYPES, Tone, TypeState, TYPES
 } from '../types';
 import { deriveChip, rowTone } from './chip';
 import { bindingChip, bindingsFor, TenantBinding } from './tenants';
@@ -159,8 +159,19 @@ function extend(objects: ResolvedObject[], list: ListFn, state: StateFn): Resolv
   return out;
 }
 
+/** True for a type a control map may name (D-79). Anything else is never listed. */
+export function mapTypeAllowed(type: string): boolean {
+  return MAP_TYPES.includes(type);
+}
+
 export function resolveRow(row: ControlRow, list: ListFn, state: StateFn): ResolvedRow {
   const objects = extend(row.objects.map((ref) => {
+    // A type off the allowlist reads as "type not found", and its list is never asked for.
+    if (!mapTypeAllowed(ref.type)) {
+      return {
+        ref, obj: undefined, chip: deriveChip(ref.type, undefined, 'missing')
+      };
+    }
     const obj = findLive(ref, list);
 
     return {
@@ -182,9 +193,13 @@ export function rowsFor(doc: ControlsDoc, type: string, obj: KObj): ControlRow[]
   return doc.rows.filter((r) => r.objects.some((ref) => ref.type === type && sameObject(ref, obj)));
 }
 
-/** Every type controls.json names, so the Ledger can prefetch them. */
+/**
+ * Every type controls.json names, so the Ledger can prefetch them, filtered to
+ * the generator's allowlist (D-79): a map that names Secret, or any type the
+ * generator would not write, never turns into a list call.
+ */
 export function typesIn(doc: ControlsDoc): string[] {
-  return [...new Set(doc.rows.flatMap((r) => r.objects.map((o) => o.type)))];
+  return [...new Set(doc.rows.flatMap((r) => r.objects.map((o) => o.type)))].filter(mapTypeAllowed);
 }
 
 export function toneCounts(rows: { tone: Tone }[]): Record<Tone, number> {

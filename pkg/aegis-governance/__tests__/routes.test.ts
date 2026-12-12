@@ -5,7 +5,7 @@
  */
 import { createRouter, createMemoryHistory } from 'vue-router';
 import routes from '../routing/routes';
-import { LEDGER_PAGE, PRODUCT } from '../types';
+import { FACTORY_PAGE, LEDGER_PAGE, PRODUCT } from '../types';
 
 function router() {
   return createRouter({ history: createMemoryHistory(), routes: routes as any });
@@ -25,6 +25,13 @@ describe('ledger routes', () => {
     const r = router().resolve({ name: `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`, params: { cluster: 'local', product: PRODUCT } });
 
     expect(r.fullPath).toBe(`/c/local/${ PRODUCT }/${ LEDGER_PAGE }`);
+  });
+
+  it('the Factory page has a plain URL too', () => {
+    const r = router().resolve(`/c/local/${ PRODUCT }/${ FACTORY_PAGE }`);
+
+    expect(r.name).toBe(`c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`);
+    expect(r.params.product).toBe(PRODUCT);
   });
 
   it('matches no other product', () => {

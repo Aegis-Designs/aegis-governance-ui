@@ -7,6 +7,9 @@
 export const PRODUCT = 'aegis-governance';
 export const STORE = 'aegis';
 export const LEDGER_PAGE = 'ledger';
+export const FACTORY_PAGE = 'factory';
+/** The only cluster the extension registers its product on (D-79). */
+export const LOCAL_CLUSTER = 'local';
 export const FORMATTER = 'AegisInForce';
 
 export const TYPES = {
@@ -32,6 +35,18 @@ export const TYPES = {
   REPORT:         'openreports.io.report',
   CONFIGMAP:      'configmap',
 } as const;
+
+/**
+ * The only types a control map may make the extension list (D-79). The same
+ * thirteen kinds as the generator's TRACKED_KINDS (scripts/controls-lib.js), so
+ * a hand-edited map that names Secret, or any other type, gets a grey chip and
+ * no list call. A test keeps the two lists equal.
+ */
+export const MAP_TYPES: string[] = [
+  TYPES.CAP, TYPES.CAPG, TYPES.AGPOL,
+  TYPES.NV_CLUSTER, TYPES.NV_RULE, TYPES.NV_DLP, TYPES.NV_WAF, TYPES.NV_GROUP,
+  TYPES.K3K_CLUSTER, TYPES.K3K_VCP, TYPES.AIWORKLOAD, TYPES.CLUSTER_SCAN, TYPES.GIT_REPO,
+];
 
 /** Types the Ledger and the card read on top of the ones controls.json names. */
 export const EXTRA_TYPES: string[] = [TYPES.NAMESPACE, TYPES.RESOURCE_QUOTA, TYPES.LIMIT_RANGE, TYPES.REPORT, TYPES.K3K_CLUSTER];
@@ -61,6 +76,51 @@ export const CONTROLS_CONFIGMAP = {
 };
 
 export type ControlsState = 'loading' | 'ready' | 'missing' | 'invalid' | 'error';
+
+/**
+ * The change map for the Factory page (0.4.0): ConfigMap aegis-factory-changes,
+ * made by scripts/gen-factory.js from factory/changes/<id>/change.yaml in Git.
+ */
+export const FACTORY_CONFIGMAP = {
+  namespace: 'cattle-ui-plugin-system',
+  name:      'aegis-factory-changes',
+  key:       'changes.json',
+};
+
+/** Names the Factory page reads live. They are conventions of the change map's repo, not read from the map. */
+export const FACTORY = {
+  /** Workspace of the preview GitRepo and of downstream GitRepos. */
+  workspace:   'fleet-default',
+  /** GitRepo that would deploy factory/previews/<id>/ (planned in the lab). */
+  previewRepo: 'factory-previews',
+} as const;
+
+export type ChangeStatus = 'requested' | 'planned' | 'building' | 'review' | 'preview' | 'released' | 'closed' | 'rejected';
+
+export interface FactoryChange {
+  id: string;
+  title: string;
+  status: ChangeStatus;
+  author: 'agent' | 'human';
+  tenant: string;
+  dataClass: string;
+  /** GitHub issue number, 0 when there is none. */
+  issue: number;
+  branch: string;
+  created: string;
+  example: boolean;
+  gates: string[];
+  preview: { namespace: string; expiresAt: string } | null;
+  /** Paths of the record's files at the map's commit. */
+  files: { record: string; spec: string | null };
+}
+
+export interface FactoryDoc {
+  generatedBy: string;
+  source: { repo: string; path: string; commit: string; committedAt: string };
+  links: { observability: string | null };
+  changes: FactoryChange[];
+}
 
 /**
  * Tone of a chip or a ledger dot.

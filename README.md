@@ -13,6 +13,7 @@
 |---|---|
 | **Runs in** | Rancher Prime 2.15.4, as a UI extension (Vue 3, `@rancher/shell` 3.0.12) |
 | **Reads** | Kubewarden, agentgateway, NeuVector, k3k (SUSE Virtual Clusters), Fleet and the CIS scan, through the shell's Steve store |
+| **Shows on** | The `local` cluster only. Other clusters get no menu entry |
 | **Maps to** | OWASP Top 10 for LLM Applications 2026, with the 2025 id alongside, plus your own platform rows |
 | **Writes** | Nothing: it has no backend, makes no network calls, and never changes the cluster or Git |
 
@@ -66,6 +67,24 @@ A fix that needs sign-off first (for example, promoting a NeuVector rule to Prot
 | A fix you can hand to Claude Code | A fix that needs sign-off first |
 |---|---|
 | <img alt="The Fix this brief for a pull-request fix" src="docs/images/fix-pr.png" width="420"> | <img alt="The Fix this brief for a fix that needs triage" src="docs/images/fix-triage.png" width="420"> |
+
+### The Software Factory page
+
+A second page, **AI Governance > Software Factory**, follows each change from request to running code. It has nine lanes: Intake, Plan, Build, Test, Secure, Review, Release, Operate and Govern. Each change record in your repo gets one card, in the lane of the station it has reached. Open a card to see all nine readings, the facts each one was read from, and links to the spec, the pull request, the branch, the issue, SUSE Observability and the Ledger rows behind it.
+
+The record's `status` field places a card. Live objects move it on: a preview moves from Test to Secure once its Fleet bundle reads Ready, and a released change sits in Release until its preview bundle is gone. The station readings come from these sources:
+
+| Station | Read from |
+|---|---|
+| Intake, Plan | The record in Git: its issue number, its files at the map's commit |
+| Build, Review | The record's `status` field. The branch and the pull request are links, not reads |
+| Test | GitRepo `fleet-default/factory-previews` and the bundle Fleet makes for `factory/previews/<id>/` |
+| Secure | Kubewarden, NeuVector and agentgateway objects in the Ledger rows that cite the change's gates |
+| Release | The other GitRepos in `fleet-default` |
+| Operate | The k3k Cluster named after the change's tenant |
+| Govern | The tone of the Ledger rows that cite the change's gates |
+
+Two stations have dashed **planned** boxes: building and signing images in Build, and in-cluster CI in Test. Nothing behind them exists yet, so they read nothing. With no preview GitRepo in the cluster, Test reads grey, as every other station does when it has nothing to read.
 
 ### On the cluster dashboard
 
@@ -134,6 +153,17 @@ The escalation guard reads **Needs triage** when a fix touches anything that nee
 
 Filters, the view, the open row and an open brief all live in the URL (`tone`, `layer`, `gap`, `q`, `view=matrix`, `row`, `fix`), so a link or a reload lands on the same screen.
 
+## The change map
+
+The Software Factory page reads ConfigMap `cattle-ui-plugin-system/aegis-factory-changes`, key `changes.json`. `scripts/gen-factory.js` writes it from `factory/changes/<id>/change.yaml` (schema `aegis-factory-change/v1`) at one pinned commit, the same way the control map is made:
+
+```bash
+yarn gen-factory --lab <path to repo> --commit <40-hex> --repo <owner/name> [--observability-url <https URL>] --out factory-configmap.yaml
+yarn gen-factory --lab <path to repo> --commit <40-hex> --repo <owner/name> [--observability-url <https URL>] --out factory-configmap.yaml --check
+```
+
+It refuses a record that breaks the schema and a title that uses a banned word. It leaves the requester out of the map. A repo with no `factory/changes/` gives a map with no changes, and the page then says so.
+
 ## The control map
 
 The map lives in the cluster as ConfigMap `cattle-ui-plugin-system/aegis-governance-controls`, key `controls.json`. Without it, the Ledger and the card show a notice and nothing else.
@@ -145,9 +175,11 @@ yarn gen-controls --lab <path to repo> --commit <40-hex> --repo <owner/name> --o
 
 The generator reads the repo only with `git show` and `git ls-tree`, so uncommitted edits are ignored. It also refuses to write a map whose shown text uses a word the UI must not say. A viewer needs `get`, `list` and `watch` on that ConfigMap and on every type the map names.
 
+From 0.4.0 the extension lists only the 13 kinds the generator writes (`TRACKED_KINDS` in `scripts/controls-lib.js`). A map edited by hand to name any other type, Secret included, gets a grey chip for that object and no list call.
+
 ## Try it without a cluster
 
-Open the Ledger with `?aegis-fixtures=1` to see every screen with fake objects, fake commits and the sample map; `?aegis-fixtures=0` turns it off. A banner says the data is fake, and the session strip gets a button that edits a sample policy and reverts it six seconds later. Only the Ledger switches into fixture mode. The list column and the dashboard card always read the live cluster.
+Open the Ledger or the Software Factory page with `?aegis-fixtures=1` to see every screen with fake objects, fake commits, the sample map and nine sample changes; `?aegis-fixtures=0` turns it off. A banner says the data is fake, and the Ledger's session strip gets a button that edits a sample policy and reverts it six seconds later. Only those two pages switch into fixture mode. The list column and the dashboard card always read the live cluster.
 
 ## Develop
 
@@ -175,3 +207,4 @@ Pin to a commit, never a branch. The UIPlugin has no hash field, so the commit i
 ## Not in this version
 
 - Live guardrail hits and budget left. Those need pod logs or proxy memory, and the extension reads neither.
+- Opening or merging a pull request from the Software Factory page. The page links to GitHub and never writes.

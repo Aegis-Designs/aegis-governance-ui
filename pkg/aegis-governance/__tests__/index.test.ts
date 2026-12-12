@@ -56,12 +56,13 @@ describe('extension entry point', () => {
 describe('product', () => {
   it('is a cluster-level DSL product', () => {
     const calls: any = {};
-    const dsl = new Proxy({}, { get: (_, k: string) => (arg: any) => (calls[k] = arg) });
+    const dsl = new Proxy({}, { get: (_, k: string) => (arg: any) => (calls[k] = calls[k] || []).push(arg) });
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const product = require('../product');
 
     product.init({ DSL: () => dsl }, {});
-    expect(calls.product).toMatchObject({ inStore: 'cluster', inExplorer: true });
-    expect(calls.virtualType.route.name).toBe('c-cluster-aegis-governance-ledger');
+    expect(calls.product[0]).toMatchObject({ inStore: 'cluster', inExplorer: true });
+    expect(calls.virtualType.map((v: any) => v.route.name)).toEqual(['c-cluster-aegis-governance-ledger', 'c-cluster-aegis-governance-factory']);
+    expect(calls.basicType[0]).toEqual(['ledger', 'factory']);
   });
 });

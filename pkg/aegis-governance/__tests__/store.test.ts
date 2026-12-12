@@ -154,3 +154,39 @@ describe('fixtures', () => {
     expect(state.live.events).toEqual([]);
   });
 });
+
+describe('change map (0.4.0)', () => {
+  const ctxF = (state: any, dispatch: any) => ({
+    state, rootGetters: { 'cluster/byId': () => undefined }, dispatch, commit: (name: string, payload?: any) => (mutations as any)[name](state, payload),
+  });
+
+  it('reads the change map by id, one cluster/find, and marks it ready', async() => {
+    const state = aegisState();
+    const dispatch = jest.fn().mockResolvedValue({});
+
+    await actions.loadFactory(ctxF(state, dispatch));
+    expect(dispatch).toHaveBeenCalledWith('cluster/find', { type: TYPES.CONFIGMAP, id: 'cattle-ui-plugin-system/aegis-factory-changes' }, { root: true });
+    expect(state.factoryState).toBe('ready');
+  });
+
+  it('a 404 is missing, anything else is error, and either warns once', async() => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const state = aegisState();
+
+    await actions.loadFactory(ctxF(state, jest.fn().mockRejectedValue({ status: 404 })));
+    expect(state.factoryState).toBe('missing');
+    await actions.loadFactory(ctxF(state, jest.fn().mockRejectedValue({ status: 403 })));
+    expect(state.factoryState).toBe('error');
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it('a cluster switch forgets it', () => {
+    const state = aegisState();
+
+    mutations.bindCluster(state, 'local');
+    state.factoryState = 'ready';
+    mutations.bindCluster(state, 'c-m-abc123');
+    expect(state.factoryState).toBeUndefined();
+  });
+});

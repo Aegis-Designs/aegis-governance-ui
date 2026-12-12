@@ -1,0 +1,203 @@
+{
+  "generatedBy": "aegis-governance-ui scripts/gen-factory.js",
+  "source": {
+    "repo": "example/sample-lab",
+    "path": "factory/changes",
+    "commit": "fac70f1cfac70f1cfac70f1cfac70f1cfac70f1c",
+    "committedAt": "2026-01-02T00:00:00Z"
+  },
+  "links": {
+    "observability": "https://example.com/observability"
+  },
+  "changes": [
+    {
+      "id": "demo-101",
+      "title": "Add a status page to tenant-a",
+      "status": "requested",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 0,
+      "branch": "factory/demo-101",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [],
+      "preview": null,
+      "files": {
+        "record": "factory/changes/demo-101/change.yaml",
+        "spec": "factory/changes/demo-101/spec.md"
+      }
+    },
+    {
+      "id": "demo-102",
+      "title": "Show a greeting on the sample chat page",
+      "status": "planned",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 12,
+      "branch": "factory/demo-102",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-04"
+      ],
+      "preview": null,
+      "files": {
+        "record": "factory/changes/demo-102/change.yaml",
+        "spec": "factory/changes/demo-102/spec.md"
+      }
+    },
+    {
+      "id": "demo-103",
+      "title": "Rate-limit the sample feedback form",
+      "status": "building",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 13,
+      "branch": "factory/demo-103",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-08"
+      ],
+      "preview": null,
+      "files": {
+        "record": "factory/changes/demo-103/change.yaml",
+        "spec": "factory/changes/demo-103/spec.md"
+      }
+    },
+    {
+      "id": "demo-104",
+      "title": "Sample inventory API, preview",
+      "status": "preview",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 14,
+      "branch": "factory/demo-104",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-04",
+        "SAMPLE-16"
+      ],
+      "preview": {
+        "namespace": "pv-demo-104",
+        "expiresAt": "2099-01-09T00:00:00Z"
+      },
+      "files": {
+        "record": "factory/changes/demo-104/change.yaml",
+        "spec": "factory/changes/demo-104/spec.md"
+      }
+    },
+    {
+      "id": "demo-105",
+      "title": "Sample search page, preview",
+      "status": "preview",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 15,
+      "branch": "factory/demo-105",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-13"
+      ],
+      "preview": {
+        "namespace": "pv-demo-105",
+        "expiresAt": "2099-01-09T00:00:00Z"
+      },
+      "files": {
+        "record": "factory/changes/demo-105/change.yaml",
+        "spec": "factory/changes/demo-105/spec.md"
+      }
+    },
+    {
+      "id": "demo-106",
+      "title": "Rename a sample config key",
+      "status": "review",
+      "author": "human",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 16,
+      "branch": "factory/demo-106",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-14"
+      ],
+      "preview": null,
+      "files": {
+        "record": "factory/changes/demo-106/change.yaml",
+        "spec": "factory/changes/demo-106/spec.md"
+      }
+    },
+    {
+      "id": "demo-107",
+      "title": "Sample report export",
+      "status": "released",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 17,
+      "branch": "factory/demo-107",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-04"
+      ],
+      "preview": {
+        "namespace": "pv-demo-107",
+        "expiresAt": "2099-01-09T00:00:00Z"
+      },
+      "files": {
+        "record": "factory/changes/demo-107/change.yaml",
+        "spec": "factory/changes/demo-107/spec.md"
+      }
+    },
+    {
+      "id": "demo-108",
+      "title": "Sample health endpoint",
+      "status": "released",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 18,
+      "branch": "factory/demo-108",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-12",
+        "SAMPLE-14"
+      ],
+      "preview": null,
+      "files": {
+        "record": "factory/changes/demo-108/change.yaml",
+        "spec": "factory/changes/demo-108/spec.md"
+      }
+    },
+    {
+      "id": "demo-109",
+      "title": "Sample banner text",
+      "status": "closed",
+      "author": "agent",
+      "tenant": "tenant-a",
+      "dataClass": "T2",
+      "issue": 19,
+      "branch": "factory/demo-109",
+      "created": "2026-01-02",
+      "example": true,
+      "gates": [
+        "SAMPLE-06"
+      ],
+      "preview": null,
+      "files": {
+        "record": "factory/changes/demo-109/change.yaml",
+        "spec": "factory/changes/demo-109/spec.md"
+      }
+    }
+  ]
+}

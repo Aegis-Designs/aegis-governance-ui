@@ -11,7 +11,9 @@
  * - sample-tenant-b sits near its CPU limit (amber)
  */
 import { SAMPLE_CONTROLS } from './ledger';
-import { ControlsDoc, FLEET_LOCAL, KObj, TYPES } from '../types';
+import {
+  ControlsDoc, FACTORY, FLEET_LOCAL, KObj, TYPES
+} from '../types';
 
 export const FIXTURE_COMMIT = 'f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7';
 export const FIXTURE_COMMIT_OLD = '0ddba11d0ddba11d0ddba11d0ddba11d0ddba11d';
@@ -295,8 +297,28 @@ export function buildFixtures(doc: ControlsDoc = SAMPLE_CONTROLS): Record<string
   out[TYPES.BUNDLE_DEPLOY] = [];
   addTenants(add);
   out[TYPES.REPORT] = fixtureReports();
+  addFactory(add);
 
   return out;
+}
+
+/**
+ * The Factory page's live side in fixture mode (0.4.0), in the downstream
+ * workspace, so the Ledger's fleet-local header and counts do not change:
+ * - GitRepo factory-previews and a downstream GitRepo sample-tenant-apps
+ * - preview bundles for sample changes demo-104 (Ready, so its card sits in
+ *   Secure), demo-105 (not Ready, Test) and demo-107 (released but not torn
+ *   down yet, Release). demo-108 has none, so it sits in Operate.
+ */
+function addFactory(add: (type: string, o: KObj) => void): void {
+  add(TYPES.GIT_REPO, gitRepo(FACTORY.previewRepo, FACTORY.workspace));
+  add(TYPES.GIT_REPO, gitRepo('sample-tenant-apps', FACTORY.workspace));
+  for (const [id, ready] of [['demo-104', true], ['demo-105', false], ['demo-107', true]] as [string, boolean][]) {
+    const b = bundle(`${ FACTORY.previewRepo }-factory-previews-${ id }`, FACTORY.previewRepo, ready);
+
+    b.metadata.namespace = FACTORY.workspace;
+    add(TYPES.BUNDLE, b);
+  }
 }
 
 /**

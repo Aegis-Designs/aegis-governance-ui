@@ -37,6 +37,7 @@
     "publish-pkgs": "./node_modules/@rancher/shell/scripts/extension/publish",
     "parse-tag-name": "./node_modules/@rancher/shell/scripts/extension/parse-tag-name",
     "gen-controls": "node scripts/gen-controls.js",
+    "gen-factory": "node scripts/gen-factory.js",
     "package-extension": "scripts/package-extension.sh",
     "render-uiplugin": "scripts/render-uiplugin.sh",
     "verify-published": "scripts/verify-published.sh"

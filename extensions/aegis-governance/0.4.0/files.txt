@@ -1,0 +1,6 @@
+plugin/aegis-governance-0.4.0.umd.min.122.js
+plugin/aegis-governance-0.4.0.umd.min.156.js
+plugin/aegis-governance-0.4.0.umd.min.825.js
+plugin/aegis-governance-0.4.0.umd.min.formatters.js
+plugin/aegis-governance-0.4.0.umd.min.js
+plugin/package.json
