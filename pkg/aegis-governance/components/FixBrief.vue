@@ -1,7 +1,7 @@
 <script>
 import { COPY } from '../utils/copy';
 import { fileUrl } from '../utils/ledger';
-import { chaseNote, claudePrompt, gateCommands, lizQuestion } from '../utils/remedy';
+import { claudePrompt, gateCommands, lizQuestion, triageNote } from '../utils/remedy';
 import { askLiz, copyText, dropLizContext } from '../utils/actions';
 
 /**
@@ -55,11 +55,11 @@ export default {
       this.fallback = ok ? '' : text;
       this.status = ok ? COPY.fix.copied(what) : COPY.fix.copyFailed;
     },
-    copyClaude() {
-      return this.put(claudePrompt(this.brief), COPY.fix.claudeWhat);
+    copyFix() {
+      return this.put(claudePrompt(this.brief), COPY.fix.fixWhat);
     },
-    copyNote() {
-      return this.put(chaseNote(this.brief), COPY.fix.noteWhat);
+    copyTriage() {
+      return this.put(triageNote(this.brief), COPY.fix.triageWhat);
     },
     copyGates() {
       return this.put(gateCommands(this.brief), COPY.fix.gatesWhat);
@@ -112,7 +112,7 @@ export default {
             v-if="kind !== 'pr'"
             class="aegis-fix-kind"
             :class="`aegis-fix-kind-${ kind }`"
-          >{{ kind === 'escalate' ? copy.fix.needsChase : copy.fix.checklist }}</span>
+          >{{ kind === 'escalate' ? copy.fix.needsTriage : copy.fix.checklist }}</span>
         </h2>
         <button
           ref="first"
@@ -245,19 +245,19 @@ export default {
             v-if="kind === 'pr'"
             type="button"
             class="btn role-primary"
-            data-testid="aegis-copy-claude"
-            @click="copyClaude"
+            data-testid="aegis-copy-fix"
+            @click="copyFix"
           >
-            {{ copy.fix.copyClaude }}
+            {{ copy.fix.copyFix }}
           </button>
           <button
             v-if="kind === 'escalate'"
             type="button"
             class="btn role-primary"
-            data-testid="aegis-copy-note"
-            @click="copyNote"
+            data-testid="aegis-copy-triage"
+            @click="copyTriage"
           >
-            {{ copy.fix.copyNote }}
+            {{ copy.fix.copyTriage }}
           </button>
           <button
             type="button"

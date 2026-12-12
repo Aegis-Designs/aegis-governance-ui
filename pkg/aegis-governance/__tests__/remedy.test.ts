@@ -3,7 +3,7 @@
  * text each button copies. Nothing here may write to the cluster or the repo.
  */
 import {
-  buildBrief, chaseNote, claudePrompt, fixKind, gateCommands, guard, hasFix, lizContext, lizQuestion
+  buildBrief, triageNote, claudePrompt, fixKind, gateCommands, guard, hasFix, lizContext, lizQuestion
 } from '../utils/remedy';
 import { SAMPLE_CONTROLS } from '../utils/ledger';
 import { ControlRow } from '../types';
@@ -64,7 +64,7 @@ describe('which rows get a Fix this button', () => {
     expect(fixKind(row({ gap: '   ' }))).toBeNull();
   });
 
-  it('the sample map has a PR row, a checklist row and a Needs Chase row', () => {
+  it('the sample map has a PR row, a checklist row and a Needs triage row', () => {
     expect(fixKind(sample('C04'))).toBe('pr');
     expect(fixKind(sample('C14'))).toBe('checklist');
     expect(fixKind(sample('C10'))).toBe('escalate');
@@ -80,7 +80,7 @@ describe('escalation guard', () => {
       }
     }));
 
-    expect(g).toEqual({ needsChase: true, reasons: [{ key: 'psa', detected: false }] });
+    expect(g).toEqual({ needsTriage: true, reasons: [{ key: 'psa', detected: false }] });
   });
 
   it.each([
@@ -93,7 +93,7 @@ describe('escalation guard', () => {
   ])('reads "%s" as %s even when the table names nothing', (gap, key) => {
     const g = guard(row({ gap }));
 
-    expect(g.needsChase).toBe(true);
+    expect(g.needsTriage).toBe(true);
     expect(g.reasons).toContainEqual({ key, detected: true });
     expect(fixKind(row({ gap }))).toBe('escalate');
   });
@@ -104,10 +104,10 @@ describe('escalation guard', () => {
       'PSA labels on every workload namespace are read from Git',
       'NeuVector rule declared, no status to read',
       'models are pulled by tag, not pinned by digest or signature',
-    ].forEach((gap) => expect(guard(row({ gap })).needsChase).toBe(false));
+    ].forEach((gap) => expect(guard(row({ gap })).needsTriage).toBe(false));
   });
 
-  it('a checklist row that touches the list still reads Needs Chase', () => {
+  it('a checklist row that touches the list still reads Needs triage', () => {
     expect(fixKind(row({
       gap:    'expose the box beyond the LAN',
       remedy: {
@@ -191,10 +191,10 @@ describe('copied text', () => {
     expect(gateCommands(buildBrief(row({ gates: [] }), doc)!)).toContain('No gate');
   });
 
-  it('the note for Chase says why, in words', () => {
-    const n = chaseNote(buildBrief(row({ gap: 'promote the NeuVector rule to Protect' }), doc)!);
+  it('the triage note says why, in words', () => {
+    const n = triageNote(buildBrief(row({ gap: 'promote the NeuVector rule to Protect' }), doc)!);
 
-    expect(n).toContain('Why it needs Chase');
+    expect(n).toContain('Why it needs triage');
     expect(n).toContain('promoting a NeuVector rule or process profile to Protect');
   });
 

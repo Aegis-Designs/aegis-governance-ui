@@ -321,10 +321,10 @@ function buildRow({ line, cells }, tree, readFile) {
   };
 }
 
-/** Escalation reasons: CLAUDE.md "Escalate to Chase" in the lab repo, one key each. */
+/** Escalation reasons: the escalation list in the lab repo's CLAUDE.md, one key each. */
 const ESCALATIONS = ['sub-processor', 'psa', 'neuvector-protect', 'support-line', 'data-tier', 'exposure'];
 const FIXES = {
-  pr: 'pr', checklist: 'checklist', 'needs chase': 'escalate'
+  pr: 'pr', checklist: 'checklist', 'needs triage': 'escalate'
 };
 
 /** Expand "G-KW-BP-1 to 5" into G-KW-BP-1 ... G-KW-BP-5; other ids pass through. */
@@ -394,8 +394,8 @@ function parseGates(md) {
 
 /**
  * The optional "## Remediation" table of the matrix: per row, the open item, how it
- * is fixed (PR, Checklist or Needs Chase), the gate that proves it, what done looks
- * like and, for Needs Chase, which CLAUDE.md escalation it touches.
+ * is fixed (PR, Checklist or Needs triage), the gate that proves it, what done looks
+ * like and, for Needs triage, which CLAUDE.md escalation it touches.
  */
 function parseRemediation(md, gates, rowIds) {
   const lines = md.split('\n');
@@ -428,13 +428,13 @@ function parseRemediation(md, gates, rowIds) {
       throw new Error(`${ where }: ${ id } is not a matrix row`);
     }
     if (!fix) {
-      throw new Error(`${ where }: fix must be PR, Checklist or Needs Chase`);
+      throw new Error(`${ where }: fix must be PR, Checklist or Needs triage`);
     }
     if (escalation && !ESCALATIONS.includes(escalation)) {
       throw new Error(`${ where }: escalation must be one of ${ ESCALATIONS.join(', ') } or -`);
     }
     if ((fix === 'escalate') !== !!escalation) {
-      throw new Error(`${ where }: Needs Chase and an escalation go together`);
+      throw new Error(`${ where }: Needs triage and an escalation go together`);
     }
     const unknown = proof.filter((g) => !gates[g]);
 

@@ -79,8 +79,8 @@ describe('Fix brief actions', () => {
   it('a PR row copies a Claude Code prompt, then the gate commands', async() => {
     const w = mountBrief('C04');
 
-    expect(w.find('[data-testid="aegis-copy-note"]').exists()).toBe(false);
-    await w.find('[data-testid="aegis-copy-claude"]').trigger('click');
+    expect(w.find('[data-testid="aegis-copy-triage"]').exists()).toBe(false);
+    await w.find('[data-testid="aegis-copy-fix"]').trigger('click');
     await flush();
     expect(clip).toContain('scripts/validate.sh until it reports 0 FAIL');
     expect(clip).toContain('SAMPLE-04');
@@ -91,21 +91,21 @@ describe('Fix brief actions', () => {
     expect(clip).toContain('kubectl get sample -l gate=sample-04');
   });
 
-  it('a Needs Chase row explains why and offers no Claude Code prompt', async() => {
+  it('a Needs triage row explains why and offers no Claude Code prompt', async() => {
     const w = mountBrief('C10');
 
     expect(w.attributes('data-kind') || w.find('[data-kind]').attributes('data-kind')).toBe('escalate');
-    expect(w.find('[data-testid="aegis-copy-claude"]').exists()).toBe(false);
+    expect(w.find('[data-testid="aegis-copy-fix"]').exists()).toBe(false);
     expect(w.find('[data-testid="aegis-fix-escalate"]').text()).toContain('promoting a NeuVector rule or process profile to Protect');
-    await w.find('[data-testid="aegis-copy-note"]').trigger('click');
+    await w.find('[data-testid="aegis-copy-triage"]').trigger('click');
     await flush();
-    expect(clip).toContain('Why it needs Chase');
+    expect(clip).toContain('Why it needs triage');
   });
 
   it('a checklist row lists the steps and offers no Claude Code prompt', () => {
     const w = mountBrief('C14');
 
-    expect(w.find('[data-testid="aegis-copy-claude"]').exists()).toBe(false);
+    expect(w.find('[data-testid="aegis-copy-fix"]').exists()).toBe(false);
     expect(w.findAll('[data-testid="aegis-fix-checklist"] li')).toHaveLength(3);
   });
 
@@ -145,7 +145,7 @@ describe('Fix brief actions', () => {
     (document as any).execCommand = jest.fn(() => false);
     const w = mountBrief('C04');
 
-    await w.find('[data-testid="aegis-copy-claude"]').trigger('click');
+    await w.find('[data-testid="aegis-copy-fix"]').trigger('click');
     await flush();
     expect(w.find('textarea').element.value).toContain('Ledger row C04');
   });
@@ -180,12 +180,12 @@ describe('Fix buttons in the Ledger', () => {
     return { w, $route };
   }
 
-  it('cards with a gap or a remedy get a button; C10 reads Needs Chase', async() => {
+  it('cards with a gap or a remedy get a button; C10 reads Needs triage', async() => {
     const { w } = await mountLedger();
     const ids = w.findAll('[data-testid^="aegis-fix-btn-"]').map((b) => b.attributes('data-testid')!.replace('aegis-fix-btn-', ''));
 
     expect(ids).toEqual(['C03', 'C04', 'C07', 'C10', 'C12', 'C14', 'C16']);
-    expect(w.find('[data-testid="aegis-fix-btn-C10"]').text()).toBe('Needs Chase');
+    expect(w.find('[data-testid="aegis-fix-btn-C10"]').text()).toBe('Needs triage');
     expect(w.find('[data-testid="aegis-fix-btn-C04"]').text()).toBe('Fix this');
     w.unmount();
   });

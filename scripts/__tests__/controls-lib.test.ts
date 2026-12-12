@@ -170,7 +170,7 @@ describe('gates and remediation (0.3.0)', () => {
   it('reads the Remediation table', () => {
     const r = lib.parseRemediation(REM([
       '| C01 | | PR | T-ONE | The `x` guard refuses y | - |',
-      '| C07 | Profile still in Monitor | Needs Chase | n/a | It is in Protect | neuvector-protect |',
+      '| C07 | Profile still in Monitor | Needs triage | n/a | It is in Protect | neuvector-protect |',
     ]), gates, ['C01', 'C07']);
 
     expect(r.C01).toEqual({
@@ -189,8 +189,8 @@ describe('gates and remediation (0.3.0)', () => {
     ['| C99 | | PR | n/a | x | - |', /not a matrix row/],
     ['| C01 | | Maybe | n/a | x | - |', /fix must be/],
     ['| C01 | | PR | n/a | x | psa |', /go together/],
-    ['| C01 | | Needs Chase | n/a | x | - |', /go together/],
-    ['| C01 | | Needs Chase | n/a | x | moon |', /escalation must be/],
+    ['| C01 | | Needs triage | n/a | x | - |', /go together/],
+    ['| C01 | | Needs triage | n/a | x | moon |', /escalation must be/],
     ['| C01 | | PR | T-INVENTED | x | - |', /not in docs\/gates.md/],
   ])('refuses %s', (line, err) => {
     expect(() => lib.parseRemediation(REM([line]), gates, ['C01', 'C07'])).toThrow(err);

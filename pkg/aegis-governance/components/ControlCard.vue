@@ -145,12 +145,12 @@ export default {
         v-if="fix"
         type="button"
         class="btn btn-sm aegis-fix-btn"
-        :class="fix === 'escalate' ? 'aegis-fix-btn-chase' : 'role-secondary'"
+        :class="fix === 'escalate' ? 'aegis-fix-btn-triage' : 'role-secondary'"
         :data-testid="`aegis-fix-btn-${ row.id }`"
         :data-kind="fix"
         @click="$emit('fix')"
       >
-        {{ fix === 'escalate' ? copy.fix.needsChase : copy.fix.button }}
+        {{ fix === 'escalate' ? copy.fix.needsTriage : copy.fix.button }}
       </button>
     </div>
 
@@ -363,8 +363,8 @@ export default {
   white-space: nowrap;
 }
 
-// "Needs Chase" is a stop sign, not a call to action: amber edge on the page colour.
-.aegis-fix-btn-chase {
+// "Needs triage" is a stop sign, not a call to action: amber edge on the page colour.
+.aegis-fix-btn-triage {
   border: 1px solid var(--warning);
   background: var(--warning-banner-bg, var(--body-bg));
   color: var(--body-text);

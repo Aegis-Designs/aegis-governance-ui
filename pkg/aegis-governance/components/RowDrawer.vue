@@ -248,11 +248,11 @@ export default {
           v-if="fix"
           type="button"
           class="btn btn-sm"
-          :class="fix === 'escalate' ? 'aegis-fix-btn-chase' : 'role-primary'"
+          :class="fix === 'escalate' ? 'aegis-fix-btn-triage' : 'role-primary'"
           data-testid="aegis-drawer-fix"
           @click="$emit('fix')"
         >
-          {{ fix === 'escalate' ? copy.fix.needsChase : copy.fix.button }}
+          {{ fix === 'escalate' ? copy.fix.needsTriage : copy.fix.button }}
         </button>
         <button
           type="button"
@@ -825,7 +825,7 @@ export default {
   h2 { font-size: 20px; line-height: 1.3; }
 }
 
-.aegis-fix-btn-chase {
+.aegis-fix-btn-triage {
   border: 1px solid var(--warning);
   background: var(--warning-banner-bg, var(--body-bg));
   color: var(--body-text);

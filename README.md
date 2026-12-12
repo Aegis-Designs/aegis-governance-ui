@@ -35,11 +35,11 @@ A row with a gap, or with an entry in the matrix's optional `## Remediation` tab
 
 The brief has three buttons, and none of them writes anything:
 
-- **Copy for Claude Code** copies a prompt for a Claude Code session in the lab repo: branch, change, `scripts/validate.sh` to 0 FAIL, pull request, then the named gates after the merge.
+- **Copy to fix** copies a prompt for a Claude Code session in the lab repo: branch, change, `scripts/validate.sh` to 0 FAIL, pull request, then the named gates after the merge.
 - **Ask Liz about this row** registers the row as AI context through the shell's `ui-context` store, puts the question in Liz's input box and opens her panel. The input box and the panel are Liz internals as of rancher-ai-ui 1.1.1 (UNVERIFIED for later versions); without Liz the question is copied instead.
 - **Copy gate command** copies each gate's command and pass condition.
 
-If the fix touches the lab's "Escalate to Chase" list (a new sub-processor, a PSA deviation, NeuVector Protect, leaving the support line, up-tiering data, exposure beyond the LAN), the button reads **Needs Chase** and the brief says why, with a note to copy for him instead of the Claude Code prompt. The Remediation table names the item; the brief also reads the gap text for those topics. A `Checklist` row (a setting outside Git) shows its steps instead of a prompt.
+If the fix touches the escalation list in the lab's CLAUDE.md (a new sub-processor, a PSA deviation, NeuVector Protect, leaving the support line, up-tiering data, exposure beyond the LAN), the button reads **Needs triage** and the brief says why, with **Copy for triage** in place of the fix prompt. The Remediation table names the item; the brief also reads the gap text for those topics. A `Checklist` row (a setting outside Git) shows its steps instead of a prompt.
 
 ## Moving around the Ledger
 

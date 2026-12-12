@@ -143,7 +143,7 @@ export interface ControlRow {
 
 export type FixKind = 'pr' | 'checklist' | 'escalate';
 
-/** Keys of the lab CLAUDE.md "Escalate to Chase" list. */
+/** Keys of the escalation list in the lab CLAUDE.md. */
 export type Escalation = 'sub-processor' | 'psa' | 'neuvector-protect' | 'support-line' | 'data-tier' | 'exposure';
 
 export interface Remedy {

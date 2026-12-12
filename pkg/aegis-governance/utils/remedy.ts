@@ -4,10 +4,10 @@
  * Liz). Nothing here writes to the cluster or the repo; the brief only tells a person (or Claude Code, or
  * Liz) what the fix is and how to prove it.
  *
- * The escalation guard follows the "Escalate to Chase" list in the lab repo's
- * CLAUDE.md. The map's Remediation table names the item; on top of that the
+ * The escalation guard follows the escalation list in the lab repo's CLAUDE.md
+ * (the items that need sign-off before a PR). The map's Remediation table names the item; on top of that the
  * guard reads the open item, gap and done-when text for the same topics, so a
- * row the table misses still reads "Needs Chase" rather than offering a PR.
+ * row the table misses still reads "Needs triage" rather than offering a PR.
  */
 import {
   ControlRow, ControlsDoc, Escalation, FixKind, GateInfo
@@ -27,12 +27,12 @@ const DETECT: { key: Escalation; re: RegExp }[] = [
 ];
 
 export interface Guard {
-  needsChase: boolean;
+  needsTriage: boolean;
   /** Each escalation item the fix touches, and whether the map named it or the text did. */
   reasons: { key: Escalation; detected: boolean }[];
 }
 
-/** Does the fix for this row touch the "Escalate to Chase" list? */
+/** Does the fix for this row touch the CLAUDE.md escalation list? */
 export function guard(row: ControlRow): Guard {
   const reasons: Guard['reasons'] = [];
   const named = row.remedy?.escalation;
@@ -48,7 +48,7 @@ export function guard(row: ControlRow): Guard {
     }
   });
 
-  return { needsChase: reasons.length > 0, reasons };
+  return { needsTriage: reasons.length > 0, reasons };
 }
 
 /** A row gets a "Fix this" button when it has a gap or a Remediation entry. */
@@ -60,7 +60,7 @@ export function fixKind(row: ControlRow): FixKind | null {
   if (!hasFix(row)) {
     return null;
   }
-  if (guard(row).needsChase) {
+  if (guard(row).needsTriage) {
     return 'escalate';
   }
 
@@ -161,7 +161,7 @@ function header(b: Brief): string[] {
   ];
 }
 
-/** The prompt "Copy for Claude Code" puts on the clipboard. Only for a PR fix. */
+/** The prompt "Copy to fix" puts on the clipboard, for Claude Code. Only for a PR fix. */
 export function claudePrompt(b: Brief): string {
   const gateLine = b.gates.length ? b.gates.map((g) => g.id).join(', ') : '';
   const lines = [
@@ -179,21 +179,21 @@ export function claudePrompt(b: Brief): string {
     `2. Create a branch from main, for example fix/${ b.id.toLowerCase() }-${ slug(b.name) }.`,
     '3. Make the change. Keep each file\'s header comment and its sources current, and mark anything you could not confirm with # UNVERIFIED.',
     '4. Run scripts/validate.sh until it reports 0 FAIL.',
-    '5. Open a pull request. CI runs the same script, and Chase merges.',
+    '5. Open a pull request. CI runs the same script, and the code owner merges.',
     b.gates.length ? `6. After the merge, once Fleet has applied it, run ${ gateLine } and record the result in docs/gates.md.` : '6. Add a gate for this to docs/gates.md in the same PR, and run it after the merge.',
     '',
-    'Stop and ask Chase first if the change touches anything on the "Escalate to Chase" list in CLAUDE.md.',
+    'Stop and get sign-off first if the change touches anything on the escalation list in CLAUDE.md.',
   ];
 
   return lines.join('\n');
 }
 
-/** What "Copy note for Chase" copies when the fix needs his yes. */
-export function chaseNote(b: Brief): string {
+/** What "Copy for triage" copies when the fix needs sign-off. */
+export function triageNote(b: Brief): string {
   return [
     ...header(b),
     '',
-    'Why it needs Chase:',
+    'Why it needs triage:',
     ...b.guard.reasons.map((r) => `- ${ COPY.fix.escalation[r.key] }`),
     ...(b.gates.length ? ['', `Gates: ${ b.gates.map((g) => g.id).join(', ') }`] : []),
   ].join('\n');
