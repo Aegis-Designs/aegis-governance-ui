@@ -9,11 +9,11 @@ It is tested against Rancher Prime 2.15.4 only. The control map is not in this r
 | Where | What |
 |---|---|
 | Cluster Explorer side menu | **AI Governance > Ledger**, a cluster-level product (legacy DSL, `inStore: 'cluster'`) |
-| Ledger page | One row per control: the risk, a chip for every object the row names, the demo beat and the gap. The header shows the synced commit of three GitRepos, how many `fleet-local` bundles are Ready, and the Kubewarden audit totals |
-| Row drawer | Files linked at the map's commit; each object with the facts its chip read; declared tenant budgets and request guards parsed from the live spec; quota used against hard for each tenant namespace; audit findings per policy; the live spec of any object as YAML |
+| Ledger page | A ring with one segment per row, coloured by tone, and the five tones as filters. Under them, the synced commit of each `fleet-local` GitRepo, how many `fleet-local` bundles are Ready, and the Kubewarden audit totals. On the right, one card per control (OWASP rows, then platform rows): the risk, the mix of its chips ("2 True · 6 declared"), the demo beat and the gap. A card opens in place to list its chips by layer; a chip opens the facts it was read from. A second view, the layer matrix, shows rows against agentgateway, Kubewarden, NeuVector, k3k, Fleet and the CIS scan |
+| Row drawer | Tabs: a summary with the declared tenant budgets and request guards parsed from the live spec; each object with the facts its chip read; quota used against hard for each tenant namespace; audit findings per policy; files linked at the map's commit; the live spec of any object as YAML. Previous and next buttons step through the rows |
 | Session strip | Every spec edit and restore, commit move and Fleet modified record this browser tab has seen since the page opened |
 | "In force" column | On the ClusterAdmissionPolicy, ClusterAdmissionPolicyGroup and AgentgatewayPolicy lists. Click a chip for its facts, the bundle commit and the Ledger rows that name the object |
-| Cluster dashboard card | On `local`: a dot per row, a count per colour, the synced commits |
+| Cluster dashboard card | On `local`: the same ring, a link per row, a count per colour, the synced commits |
 
 ## How to read a chip
 
@@ -25,7 +25,13 @@ It is tested against Rancher Prime 2.15.4 only. The control map is not in this r
 | Red | A condition reads False |
 | Grey | Missing data: the type is not in the cluster, the object is not there, it has no status yet, or a list could not be read. Grey never turns green |
 
+Each tone also has a shape, so it reads without colour: a filled dot for green, a ring for blue, a triangle for amber, a square for red and a dashed ring for grey. Grey segments and bars are hatched.
+
 The UI never claims a control works. Its words are mode, reachable, Accepted, Attached, bundle Ready, declared, edited and restored. "Accepted" means the agentgateway controller took the policy; it says nothing about what the proxy did with a request. Audit counts describe resources already running and never change a chip's colour.
+
+## Moving around the Ledger
+
+Filters, the view and the open row are kept in the URL query (`tone`, `layer`, `gap`, `q`, `view=matrix`, `row`), so a link or a reload lands on the same screen. `j` and `k` move between cards (or between rows while the drawer is open), Enter opens a card, `o` opens the drawer, `/` jumps to the filter box, and Esc steps back out one level: object, drawer, chip facts, open card, then filters.
 
 ## Where the data comes from
 

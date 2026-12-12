@@ -108,9 +108,9 @@ describe('Ledger page', () => {
     const store = makeStore({ fixtures: true });
     const w = mount(Ledger, { global: global(store) });
 
-    expect(w.findAll('tbody tr[data-testid^="aegis-row-"]')).toHaveLength(16);
+    expect(w.findAll('article[data-testid^="aegis-row-"]')).toHaveLength(16);
     expect(w.find('[data-testid="aegis-fixture-banner"]').exists()).toBe(true);
-    expect(w.find('[data-testid="aegis-repo-sample-platform"]').text()).toBe('sample-platform @f1c7f1c');
+    expect(w.find('[data-testid="aegis-repo-sample-platform"]').text()).toMatch(/^sample-platform\s*@f1c7f1c$/);
     expect(w.find('[data-testid="aegis-row-C07"]').classes()).toContain('aegis-row-none');
   });
 
@@ -118,14 +118,14 @@ describe('Ledger page', () => {
     const store = makeStore();
     const w = mount(Ledger, { global: global(store) });
 
-    expect(w.findAll('tbody tr[data-testid^="aegis-row-"]')).toHaveLength(0);
+    expect(w.findAll('article[data-testid^="aegis-row-"]')).toHaveLength(0);
     expect(w.find('[data-testid="aegis-nomap"]').exists()).toBe(true);
   });
 
   it('with a live map but no objects loaded, every row is grey', () => {
     const store = makeStore({ map: true });
     const w = mount(Ledger, { global: global(store) });
-    const rows = w.findAll('tbody tr[data-testid^="aegis-row-"]');
+    const rows = w.findAll('article[data-testid^="aegis-row-"]');
 
     expect(rows).toHaveLength(16);
     expect(rows.every((r) => r.classes().includes('aegis-row-none'))).toBe(true);

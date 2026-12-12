@@ -147,7 +147,7 @@ export default {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: monospace;
+  font-family: 'Roboto Mono', Menlo, Consolas, monospace;
   font-size: 13px;
 
   li {

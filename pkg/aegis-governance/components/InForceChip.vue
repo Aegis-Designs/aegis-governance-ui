@@ -1,4 +1,5 @@
 <script>
+import ToneGlyph from './ToneGlyph.vue';
 import { COPY } from '../utils/copy';
 
 let seq = 0;
@@ -10,6 +11,8 @@ let seq = 0;
 export default {
   name: 'InForceChip',
 
+  components: { ToneGlyph },
+
   props: {
     chip:       { type: Object, required: true },
     label:      { type: String, default: '' },
@@ -17,7 +20,11 @@ export default {
     commitText: { type: String, default: '' },
     ledgerTo:   { type: Function, default: null },
     noPopover:  { type: Boolean, default: false },
+    /** With noPopover: the caller shows this chip's facts somewhere else and marks it open. */
+    active:     { type: Boolean, default: false },
   },
+
+  emits: ['select'],
 
   data() {
     seq++;
@@ -35,7 +42,9 @@ export default {
 
   methods: {
     toggle() {
-      if (!this.noPopover) {
+      if (this.noPopover) {
+        this.$emit('select');
+      } else {
         this.open = !this.open;
       }
     },
@@ -54,15 +63,15 @@ export default {
     <button
       type="button"
       class="aegis-chip"
-      :class="toneClass"
-      :aria-expanded="noPopover ? undefined : String(open)"
+      :class="[toneClass, { 'aegis-chip-active': active }]"
+      :aria-expanded="noPopover ? (active ? 'true' : 'false') : String(open)"
       :aria-controls="noPopover ? undefined : popoverId"
       :data-testid="`aegis-chip-${ chip.tone }`"
       @click.stop="toggle"
     >
-      <span
-        class="aegis-dot"
-        aria-hidden="true"
+      <ToneGlyph
+        :tone="chip.tone"
+        :size="11"
       />
       <span
         v-if="label"
@@ -137,15 +146,19 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 8px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px 10px;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--body-bg);
   color: var(--body-text);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   cursor: pointer;
-  white-space: nowrap;
+  text-align: left;
+
+  &:hover { background: var(--sortable-table-hover-bg, var(--box-bg)); }
 
   &:focus-visible {
     outline: 2px solid var(--primary);
@@ -153,25 +166,27 @@ export default {
   }
 }
 
-.aegis-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: none;
-}
-
 .aegis-chip-label {
-  font-weight: 600;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
-.aegis-tone-ok { border-color: var(--success); .aegis-dot { background: var(--success); } }
-.aegis-tone-info { border-color: var(--info); .aegis-dot { background: var(--info); } }
-.aegis-tone-warn { border-color: var(--warning); .aegis-dot { background: var(--warning); } }
-.aegis-tone-error { border-color: var(--error); .aegis-dot { background: var(--error); } }
+.aegis-chip-text { white-space: nowrap; }
+
+// Tone rides on shape (ToneGlyph) and border style, never on colour alone:
+// solid for green, dashed for blue, solid on a tint for amber and red, dotted for grey.
+.aegis-tone-ok { border-color: var(--success); }
+.aegis-tone-info { border-color: var(--info); border-style: dashed; }
+.aegis-tone-warn { border-color: var(--warning); background: var(--warning-banner-bg, var(--body-bg)); }
+.aegis-tone-error { border-color: var(--error); background: var(--error-banner-bg, var(--body-bg)); }
 .aegis-tone-none {
-  border-style: dashed;
+  border-style: dotted;
+  border-color: var(--muted);
   color: var(--muted);
-  .aegis-dot { background: var(--disabled-bg, #bbb); }
+}
+
+.aegis-chip-active {
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
 .aegis-popover {
@@ -207,7 +222,7 @@ export default {
 
 .aegis-popover-commit {
   margin-top: 6px;
-  font-family: monospace;
+  font-family: 'Roboto Mono', Menlo, Consolas, monospace;
   font-size: 12px;
 }
 

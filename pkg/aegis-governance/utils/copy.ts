@@ -138,6 +138,76 @@ export const COPY = {
     open:     'Open the Ledger',
     counts:   (ok: number, info: number, warn: number, error: number, none: number) => `${ ok } green, ${ info } blue, ${ warn } amber, ${ error } red, ${ none } grey`,
   },
+  posture: {
+    toneName:    {
+      ok: 'Green', info: 'Blue', warn: 'Amber', error: 'Red', none: 'Grey'
+    } as Record<string, string>,
+    toneMeaning: {
+      ok: 'read from status and True', info: 'declared, nothing to read', warn: 'read but not settled', error: 'a condition reads False', none: 'missing data'
+    } as Record<string, string>,
+    /** What one chip of each tone is, in a row's mix line. */
+    mixWord:     {
+      ok: 'True', info: 'declared', warn: 'not settled', error: 'False', none: 'no data'
+    } as Record<string, string>,
+    ringOf:      (n: number) => `of ${ n } rows green`,
+    ringLabel:   (ok: number, n: number) => `${ ok } of ${ n } rows green. Pick a segment to open its row.`,
+    segment:     (id: string, risk: string, tone: string) => `${ id } ${ risk }: ${ tone }`,
+    filterTone:  (name: string, meaning: string, n: number) => `${ name }: ${ meaning }. ${ n } rows. Filter by this tone.`,
+  },
+  layout: {
+    owasp:       'OWASP LLM Top 10 (2026)',
+    platform:    'Platform',
+    viewCards:   'Controls',
+    viewMatrix:  'Layer matrix',
+    views:       'View',
+    search:      'Filter by id, risk or object',
+    hasGap:      'Has a gap',
+    clear:       'Clear filters',
+    showing:     (n: number, total: number) => (n === total ? `All ${ total } rows` : `${ n } of ${ total } rows`),
+    noMatch:     'No row matches these filters.',
+    range:       (a: string, b: string) => `${ a } to ${ b }`,
+    keys:        'j and k move, Enter expands, o opens details, Esc goes back one step',
+    noGap:       'none recorded',
+    details:     'Open details',
+    collapse:    'Collapse',
+  },
+  layers: {
+    agentgateway: 'agentgateway',
+    kubewarden:   'Kubewarden',
+    neuvector:    'NeuVector',
+    k3k:          'k3k tenancy',
+    fleet:        'Fleet',
+    cis:          'CIS scan',
+    other:        'Other',
+  } as Record<string, string>,
+  matrix: {
+    caption:  'One mark per object, coloured by its chip. Pick a cell to open that row.',
+    rowCol:   'Row',
+    total:    (objects: number, rows: number) => `${ objects } in ${ rows } row${ rows === 1 ? '' : 's' }`,
+    cell:     (id: string, layer: string, names: string) => `${ id }, ${ layer }: ${ names }`,
+    empty:    (id: string, layer: string) => `${ id }, ${ layer }: nothing`,
+  },
+  sync: {
+    title:     'Synced from Git',
+    bundles:   'Bundles Ready',
+    audit:     'Audit',
+    auditIn:   (n: number) => `in ${ n } reports`,
+    auditNote: 'Audit counts describe resources already running. They never change a chip\'s colour.',
+    noAudit:   'The audit reports could not be read.',
+  },
+  tabs: {
+    summary:  'Summary',
+    objects:  'Objects',
+    tenants:  'Tenants',
+    audit:    'Audit',
+    files:    'Files',
+    spec:     'Live spec',
+    prev:     'Previous row',
+    next:     'Next row',
+    crumb:    'Ledger',
+    crumbNav: 'Where you are',
+    back:     'Back to all objects',
+  },
   column: { label: 'In force' },
   map:    {
     status: (state?: string) => {
