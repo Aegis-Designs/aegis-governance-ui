@@ -314,7 +314,9 @@ function addFactory(add: (type: string, o: KObj) => void): void {
   add(TYPES.GIT_REPO, gitRepo(FACTORY.previewRepo, FACTORY.workspace));
   add(TYPES.GIT_REPO, gitRepo('sample-tenant-apps', FACTORY.workspace));
   for (const [id, ready] of [['demo-104', true], ['demo-105', false], ['demo-107', true]] as [string, boolean][]) {
-    const b = bundle(`${ FACTORY.previewRepo }-factory-previews-${ id }`, FACTORY.previewRepo, ready);
+    // demo-105 sets `name:` in its fleet.yaml, the others take Fleet's generated name.
+    const name = id === 'demo-105' ? `${ FACTORY.previewBundlePrefix }${ id }` : `${ FACTORY.previewRepo }-factory-previews-${ id }`;
+    const b = bundle(name, FACTORY.previewRepo, ready);
 
     b.metadata.namespace = FACTORY.workspace;
     add(TYPES.BUNDLE, b);

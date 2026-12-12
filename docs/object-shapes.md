@@ -93,5 +93,5 @@ One `openreports.io/v1alpha1` Report per scanned resource, labelled `app.kuberne
 
 ## Software Factory reads (0.4.0)
 
-- Preview bundle: Fleet names a bundle after its GitRepo and path, with `/` turned into `-`, so the page looks in `fleet-default` for a Bundle labelled `fleet.cattle.io/repo-name: factory-previews` whose name ends in `factory-previews-<id>`. UNVERIFIED on a live cluster: no preview GitRepo existed when 0.4.0 shipped.
+- Preview bundle: the page looks in `fleet-default` for a Bundle labelled `fleet.cattle.io/repo-name: factory-previews` named `factory-preview-<id>` or ending in `factory-previews-<id>`. A `name:` in the preview's `fleet.yaml` replaces the bundle name outright (Fleet v0.16.4 `internal/bundlereader/read.go`); without one, Fleet names the bundle after its GitRepo and path, with `/` turned into `-`. UNVERIFIED on a live cluster: no preview GitRepo existed when 0.4.0 shipped.
 - Tenant: the k3k `Cluster` whose `metadata.name` equals the record's `tenant`, in any namespace.

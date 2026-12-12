@@ -186,6 +186,10 @@ describe('lanes', () => {
     expect(previewBundle([b('factory-previews-factory-previews-a-1', 'fleet-local', 'factory-previews')], 'a-1')).toBeUndefined();
     expect(previewBundle([b('factory-previews-factory-previews-a-1', 'fleet-default', 'other')], 'a-1')).toBeUndefined();
     expect(previewBundle([b('factory-previews-factory-previews-ba-1', 'fleet-default', 'factory-previews')], 'a-1')).toBeUndefined();
+    // A fleet.yaml `name:` replaces the generated name (Fleet v0.16.4 bundlereader).
+    expect(previewBundle([b('factory-preview-a-1', 'fleet-default', 'factory-previews')], 'a-1')).toBeTruthy();
+    expect(previewBundle([b('factory-preview-ba-1', 'fleet-default', 'factory-previews')], 'a-1')).toBeUndefined();
+    expect(previewBundle([b('factory-preview-a-1', 'fleet-default', 'other')], 'a-1')).toBeUndefined();
   });
 
   it('rowsCiting matches a gate named in a row, its gate info or its remedy', () => {

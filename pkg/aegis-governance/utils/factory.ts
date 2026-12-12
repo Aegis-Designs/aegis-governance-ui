@@ -155,15 +155,22 @@ export function previewRepo(gitRepos: KObj[] | null): KObj | undefined {
 }
 
 /**
- * The bundle Fleet makes for factory/previews/<id>/. Fleet names a bundle after
- * its GitRepo and path, with "/" turned into "-", so the name ends in
- * "factory-previews-<id>" and the repo-name label is the GitRepo.
+ * The bundle Fleet makes for factory/previews/<id>/. A `name:` in the preview's
+ * fleet.yaml replaces the bundle name outright (Fleet v0.16.4
+ * internal/bundlereader/read.go), so a preview that sets
+ * `name: factory-preview-<id>` gets exactly that name. Without one, Fleet names
+ * the bundle after its GitRepo and path, with "/" turned into "-", so the name
+ * ends in "factory-previews-<id>". Either way the repo-name label is the GitRepo.
  * UNVERIFIED on the lab: no preview GitRepo exists yet (D-84, planned).
  */
 export function previewBundle(bundles: KObj[] | null, id: string): KObj | undefined {
-  return (bundles || []).find((b) => b.metadata?.namespace === FACTORY.workspace &&
-    b.metadata?.labels?.['fleet.cattle.io/repo-name'] === FACTORY.previewRepo &&
-    (b.metadata?.name || '').endsWith(`factory-previews-${ id }`));
+  return (bundles || []).find((b) => {
+    const name = b.metadata?.name || '';
+
+    return b.metadata?.namespace === FACTORY.workspace &&
+      b.metadata?.labels?.['fleet.cattle.io/repo-name'] === FACTORY.previewRepo &&
+      (name === `${ FACTORY.previewBundlePrefix }${ id }` || name.endsWith(`factory-previews-${ id }`));
+  });
 }
 
 function readyOf(o: KObj | undefined): boolean | undefined {

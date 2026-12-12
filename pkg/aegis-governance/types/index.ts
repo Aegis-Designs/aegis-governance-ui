@@ -90,9 +90,11 @@ export const FACTORY_CONFIGMAP = {
 /** Names the Factory page reads live. They are conventions of the change map's repo, not read from the map. */
 export const FACTORY = {
   /** Workspace of the preview GitRepo and of downstream GitRepos. */
-  workspace:   'fleet-default',
+  workspace:           'fleet-default',
   /** GitRepo that would deploy factory/previews/<id>/ (planned in the lab). */
-  previewRepo: 'factory-previews',
+  previewRepo:         'factory-previews',
+  /** Bundle name a preview's fleet.yaml sets with `name:` (factory-preview-<id>). */
+  previewBundlePrefix: 'factory-preview-',
 } as const;
 
 export type ChangeStatus = 'requested' | 'planned' | 'building' | 'review' | 'preview' | 'released' | 'closed' | 'rejected';
