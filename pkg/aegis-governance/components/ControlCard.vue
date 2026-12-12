@@ -254,7 +254,9 @@ export default {
   background: none;
   color: var(--body-text);
   font: inherit;
+  line-height: 1.35;
   text-align: left;
+  white-space: normal; // Rancher's button styles set nowrap, which pushed long risk names over the next column
   cursor: pointer;
 
   &:focus-visible {
@@ -391,11 +393,17 @@ export default {
   margin-top: 12px;
 }
 
-@media (max-width: 1100px) {
+// The card list is narrower than the viewport (side menu, posture column), so
+// the layout follows the list's own width.
+@container aegis-list (max-width: 760px) {
   .aegis-card-head {
-    grid-template-columns: 96px minmax(0, 1fr) 16px;
+    grid-template-columns: 92px minmax(0, 1fr) minmax(0, 0.8fr) 16px;
+    row-gap: 10px;
 
-    .aegis-card-objects, .aegis-card-beat { grid-column: 2; }
+    .aegis-card-risk { grid-column: 2 / 4; }
+    .aegis-card-objects { grid-column: 2; grid-row: 2; }
+    .aegis-card-beat { grid-column: 3; grid-row: 2; }
+    .aegis-card-chev { grid-column: 4; grid-row: 1; }
   }
 }
 </style>

@@ -218,6 +218,6 @@ export default {
 
 .aegis-ring-sub2 {
   fill: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 </style>

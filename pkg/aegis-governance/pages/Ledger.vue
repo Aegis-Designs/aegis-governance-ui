@@ -357,6 +357,7 @@ export default {
       <aside class="aegis-side">
         <section class="aegis-box aegis-posture">
           <PostureRing
+            :size="280"
             :rows="rows"
             :counts="counts"
             :selected="selectedId || cursor"
@@ -638,7 +639,10 @@ export default {
   font-weight: 700;
 }
 
-.aegis-main { min-width: 0; }
+.aegis-main {
+  min-width: 0;
+  container: aegis-list / inline-size;
+}
 
 .aegis-toolbar {
   display: flex;
