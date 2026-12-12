@@ -1,78 +1,157 @@
-# aegis-governance: an AI Governance Ledger for Rancher
+# Aegis Governance for Rancher
 
-A Rancher UI extension. It shows one row per control in a control map (OWASP LLM 2026 risks plus platform rows), with the live state of the Kubernetes objects behind each row and the commit Fleet synced them from.
+**An AI Governance Ledger inside Rancher.** One row per AI risk, the live Kubernetes objects that control it, and the Git commit Fleet synced them from. It reads status from the cluster and reports what it finds. It never claims a control works.
 
-It is tested against Rancher Prime 2.15.4 only. The control map is not in this repo: the cluster carries it as a ConfigMap (see [The control map](#the-control-map)).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ledger-dark.png">
+  <img alt="The Ledger: a ring with one segment per control, the five tones as filters, the Git sync panel, and the controls as cards" src="docs/images/ledger-light.png">
+</picture>
 
-## What it adds to Rancher
+<sub>Every screenshot here uses the extension's built-in sample map and sample objects (fixture mode), not a real cluster.</sub>
 
-| Where | What |
+| | |
 |---|---|
-| Cluster Explorer side menu | **AI Governance > Ledger**, a cluster-level product (legacy DSL, `inStore: 'cluster'`) |
-| Ledger page | A ring with one segment per row, coloured by tone, and the five tones as filters. Under them, the synced commit of each `fleet-local` GitRepo, how many `fleet-local` bundles are Ready, and the Kubewarden audit totals. On the right, one card per control (OWASP rows, then platform rows): the risk, the mix of its chips ("2 True · 6 declared"), the demo beat and the gap. A card opens in place to list its chips by layer; a chip opens the facts it was read from. A second view, the layer matrix, shows rows against agentgateway, Kubewarden, NeuVector, k3k, Fleet and the CIS scan |
-| Row drawer | Tabs: a summary with the declared tenant budgets and request guards parsed from the live spec; each object with the facts its chip read; quota used against hard for each tenant namespace; audit findings per policy; files linked at the map's commit; the live spec of any object as YAML. Previous and next buttons step through the rows |
-| Session strip | Every spec edit and restore, commit move and Fleet modified record this browser tab has seen since the page opened |
-| "In force" column | On the ClusterAdmissionPolicy, ClusterAdmissionPolicyGroup and AgentgatewayPolicy lists. Click a chip for its facts, the bundle commit and the Ledger rows that name the object |
-| Cluster dashboard card | On `local`: the same ring, a link per row, a count per colour, the synced commits |
+| **Runs in** | Rancher Prime 2.15.4, as a UI extension (Vue 3, `@rancher/shell` 3.0.12) |
+| **Reads** | Kubewarden, agentgateway, NeuVector, k3k (SUSE Virtual Clusters), Fleet and the CIS scan, through the shell's Steve store |
+| **Maps to** | OWASP Top 10 for LLM Applications 2026, with the 2025 id alongside, plus your own platform rows |
+| **Writes** | Nothing: it has no backend, makes no network calls, and never changes the cluster or Git |
 
-## How to read a chip
+## Why
 
-| Colour | Meaning |
-|---|---|
-| Green | Every fact the chip needs was read from status and reads True, for example `protect · reachable` or `Accepted · Attached` |
-| Blue | Declared or a plain reading: NeuVector rules and VirtualClusterPolicies have no status; a reachable monitor-mode policy; a CIS scan with 0 fail; quota used against hard |
-| Amber | Read but not settled: applied mode differs from spec, status behind spec, phase not Ready, a quota line at 90% or more, a namespace label that disagrees with the k3k Cluster, or a spec this tab saw change |
-| Red | A condition reads False |
-| Grey | Missing data: the type is not in the cluster, the object is not there, it has no status yet, or a list could not be read. Grey never turns green |
+AI governance usually lives in a spreadsheet that says a control is in place. The Ledger shows what the cluster itself reports: the admission policy's applied mode, whether the gateway accepted the guardrail policy, whether the bundle that carries it is Ready, and at which commit. When the cluster cannot answer, the row turns grey instead of guessing.
 
-Each tone also has a shape, so it reads without colour: a filled dot for green, a ring for blue, a triangle for amber, a square for red and a dashed ring for grey. Grey segments and bars are hatched.
+## A tour
 
-The UI never claims a control works. Its words are mode, reachable, Accepted, Attached, bundle Ready, declared, edited and restored. "Accepted" means the agentgateway controller took the policy; it says nothing about what the proxy did with a request. Audit counts describe resources already running and never change a chip's colour.
+### Posture at a glance
 
-## Fix this (level 1 remediation)
+The ring has one segment per control, in order, coloured by what the cluster says. The five tones beside it are also filters. Under them sit the synced commit of each Fleet GitRepo, how many bundles are Ready, and the Kubewarden audit totals. Every control is a card. Each card shows its chips as a mix ("2 True · 5 declared · 1 not settled") rather than one verdict.
 
-A row with a gap, or with an entry in the matrix's optional `## Remediation` table, gets a **Fix this** button on its card and in its drawer. It opens a brief with the open item, the risk, the files the row names, the gates that prove the fix (title, command and pass condition, read from the lab's `docs/gates.md` at the map's commit) and what done looks like. A deep link is `?fix=C04`.
+### Opening a control
 
-The brief has three buttons, and none of them writes anything:
+A card opens in place to list its objects by layer. Pick a chip to see the exact facts it was read from, one level deeper. Esc steps back out one level at a time.
 
-- **Copy to fix** copies a prompt for a Claude Code session in the lab repo: branch, change, `scripts/validate.sh` to 0 FAIL, pull request, then the named gates after the merge.
-- **Ask Liz about this row** registers the row as AI context through the shell's `ui-context` store, puts the question in Liz's input box and opens her panel. The input box and the panel are Liz internals as of rancher-ai-ui 1.1.1 (UNVERIFIED for later versions); without Liz the question is copied instead.
+<img alt="An open control card: chips grouped by layer, with one chip's facts shown underneath" src="docs/images/card-open.png" width="760">
+
+### The layer matrix
+
+The same controls against the layers that hold their objects. You can see at a glance which risks rest on one product and which are spread across several. Pick a cell to open that row.
+
+<img alt="The layer matrix: controls against agentgateway, Kubewarden, NeuVector, k3k tenancy, Fleet and CIS scan" src="docs/images/layer-matrix.png" width="760">
+
+### Every detail of one row
+
+The drawer has six tabs:
+
+- **Summary:** the declared tenant budgets and request guards, parsed from the live spec.
+- **Objects:** each object with the facts its chip read.
+- **Tenants:** quota used against hard for each tenant namespace.
+- **Audit:** Kubewarden audit findings per policy.
+- **Files:** the files behind the row, linked at the map's commit.
+- **Live spec:** any object's spec as YAML.
+
+Previous and next buttons step through the rows, and the breadcrumb shows where you are.
+
+<img alt="The row drawer on its Tenants tab: quota used against hard, one line near its limit in amber" src="docs/images/drawer-tenants.png" width="600">
+
+### Fix this
+
+A control with an open gap gets a **Fix this** button. The brief names the gap, the files involved, the gates that prove the fix (with their commands) and what done looks like. It has three buttons:
+
+- **Copy to fix** copies a ready-to-paste prompt for Claude Code.
+- **Ask Liz about this row** opens the Rancher AI Assistant with the row as context.
 - **Copy gate command** copies each gate's command and pass condition.
 
-If the fix touches the escalation list in the lab's CLAUDE.md (a new sub-processor, a PSA deviation, NeuVector Protect, leaving the support line, up-tiering data, exposure beyond the LAN), the button reads **Needs triage** and the brief says why, with **Copy for triage** in place of the fix prompt. The Remediation table names the item; the brief also reads the gap text for those topics. A `Checklist` row (a setting outside Git) shows its steps instead of a prompt.
+A fix that needs sign-off first (for example, promoting a NeuVector rule to Protect) reads **Needs triage**. Its brief says why and offers **Copy for triage** instead of a fix prompt.
 
-## Moving around the Ledger
+| A fix you can hand to Claude Code | A fix that needs sign-off first |
+|---|---|
+| <img alt="The Fix this brief for a pull-request fix" src="docs/images/fix-pr.png" width="420"> | <img alt="The Fix this brief for a fix that needs triage" src="docs/images/fix-triage.png" width="420"> |
 
-Filters, the view, the open row and an open brief are kept in the URL query (`tone`, `layer`, `gap`, `q`, `view=matrix`, `row`, `fix`), so a link or a reload lands on the same screen. `j` and `k` move between cards (or between rows while the drawer is open), Enter opens a card, `o` opens the drawer, `/` jumps to the filter box, and Esc steps back out one level: brief, object, drawer, chip facts, open card, then filters.
+### On the cluster dashboard
 
-## Where the data comes from
+The `local` cluster's dashboard gets the same ring, a link straight to each control, and the synced commits.
 
-All reads go through the shell's Steve cluster store (`cluster/findAll` and `cluster/find`, which open watches). The extension never calls `pods/log`, a service or pod proxy, a Secret or the GitHub API, and it has no backend. GitHub appears only as plain links.
+<img alt="The dashboard card: the ring, a count per tone, a link per control and the synced commits" src="docs/images/dashboard-card.png" width="420">
 
-Drift is spotted in the browser. The first time the page sees an object it hashes the spec; a watch event that changes the hash is EDITED, and one that brings it back is RESTORED. If a revert lands before the browser sees the edit, the strip says the spec changed twice and now matches the load copy. Fleet's own GitRepo and BundleDeployment specs are not hashed, since every sync rewrites them.
+The extension also adds an **In force** column to the Kubewarden ClusterAdmissionPolicy, ClusterAdmissionPolicyGroup and agentgateway AgentgatewayPolicy lists. Click a chip for its facts, the bundle commit and the Ledger rows that name the object.
 
-Shapes, type ids and open questions: [docs/object-shapes.md](docs/object-shapes.md).
+## Reading the colours
+
+| Tone | Shape | Meaning |
+|---|---|---|
+| Green | filled dot | Every fact the chip needs was read from status and reads True, for example `protect · reachable` or `Accepted · Attached` |
+| Blue | ring | Declared, or a plain reading: NeuVector rules and VirtualClusterPolicies have no status; a monitor-mode policy that is reachable; a CIS scan with 0 fail; quota used against hard |
+| Amber | triangle | Read but not settled: applied mode differs from spec, status behind spec, phase not Ready, a quota line at 90% or more, a namespace label that disagrees with the k3k Cluster, or a spec this tab saw change |
+| Red | square | A condition reads False |
+| Grey | dashed ring, hatched | Missing data: the type is not in the cluster, the object is not there, it has no status yet, or a list could not be read. Grey never turns green |
+
+The shape carries the tone as well as the colour, so the page reads on a projector and for colour-blind viewers. The UI keeps to a few words: mode, reachable, Accepted, Attached, bundle Ready, declared, edited and restored. "Accepted" means the agentgateway controller took the policy; it says nothing about what the proxy did with a request. Audit counts describe resources already running and never change a chip's colour.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph git["Your Git repo"]
+    matrix["docs/control-matrix.md"]
+    gates["docs/gates.md"]
+    manifests["Policies and manifests"]
+  end
+  gen["scripts/gen-controls.js<br/>(pinned commit)"]
+  subgraph cluster["Cluster"]
+    cm["ConfigMap<br/>aegis-governance-controls"]
+    objects["Kubewarden, agentgateway,<br/>NeuVector, k3k, Fleet, CIS"]
+  end
+  ledger["Ledger in Rancher<br/>(read-only)"]
+
+  matrix --> gen
+  gates --> gen
+  manifests --> gen
+  gen --> cm
+  manifests -- "Fleet" --> objects
+  cm -- "Steve watch" --> ledger
+  objects -- "Steve watch" --> ledger
+```
+
+- **The map comes from Git.** `scripts/gen-controls.js` reads a control matrix in your repo at one pinned commit, follows the file paths each row names, and records which objects the row is about. It never records a mode or a status. The cluster carries the result as a ConfigMap, so the extension bundle holds no content of yours.
+- **The state comes from the cluster.** Every read goes through the shell's Steve store (`cluster/findAll`, `cluster/find`, both of which open watches). The extension never reads `pods/log` or Secrets, never goes through a service or pod proxy, and never calls the GitHub API; GitHub appears only as plain links.
+- **Drift shows up in the browser.** The first time the page sees an object it hashes the spec. A watch event that changes the hash is EDITED, and one that brings it back is RESTORED. The session strip lists these, along with commit moves and Fleet "modified" records, for as long as the tab is open. Fleet's own GitRepo and BundleDeployment specs are not hashed, since every sync rewrites them.
+
+Object shapes, type ids and open questions: [docs/object-shapes.md](docs/object-shapes.md).
+
+## How Fix this works
+
+A row gets the button when it has a gap, or an entry in the matrix's optional `## Remediation` table. That table gives each row an open item, a fix type (`PR`, `Checklist` or `Needs triage`), a proof gate and a done-when line. For a `Needs triage` row it also names the escalation item. The generator refuses a proof gate that `docs/gates.md` does not define.
+
+- **Copy to fix** copies a prompt for a Claude Code session in your repo: branch, make the change, run the repo's validation to 0 FAIL, open a pull request, then run the named gates after the merge.
+- **Ask Liz about this row** registers the row as AI context through the shell's `ui-context` store, puts the question in Liz's input box and opens her panel. The input box and the panel are internals of rancher-ai-ui 1.1.1, so later versions are untested. Without Liz, the question is copied instead.
+- **Copy gate command** copies each gate's command and pass condition.
+
+The escalation guard reads **Needs triage** when a fix touches anything that needs sign-off before a pull request. Those items are a new third-party service, a PodSecurity exemption, NeuVector Protect, leaving the supported versions, a higher data tier, and exposure beyond the LAN. The map names the item, and the guard also reads the gap text for the same topics. A `Checklist` row (a setting outside Git, such as a GitHub ruleset) lists its steps instead of a prompt. The brief has a deep link: `?fix=C04`.
+
+## Keyboard and links
+
+`j` and `k` move between cards, or between rows while the drawer is open. Enter opens a card, `o` opens the drawer, `/` jumps to the filter box, and Esc steps back out one level at a time: brief, object, drawer, chip facts, open card, then filters.
+
+Filters, the view, the open row and an open brief all live in the URL (`tone`, `layer`, `gap`, `q`, `view=matrix`, `row`, `fix`), so a link or a reload lands on the same screen.
 
 ## The control map
 
-The map lives in the cluster as ConfigMap `cattle-ui-plugin-system/aegis-governance-controls`, key `controls.json`. Without it the Ledger and the card show a notice and nothing else.
-
-`scripts/gen-controls.js` builds it from a `docs/control-matrix.md` (and, for gate commands, a `docs/gates.md`) in any Git repo, at one pinned commit. It reads that repo only with `git show` and `git ls-tree`. For each row it takes the file paths in the control column, reads those YAML files at the same commit, and keeps the objects of the kinds the extension reads. The map names objects; it never supplies a mode or a status. It refuses to write a map whose shown text uses a word the UI must not say.
+The map lives in the cluster as ConfigMap `cattle-ui-plugin-system/aegis-governance-controls`, key `controls.json`. Without it, the Ledger and the card show a notice and nothing else.
 
 ```bash
 yarn gen-controls --lab <path to repo> --commit <40-hex> --repo <owner/name> --out controls-configmap.yaml
 yarn gen-controls --lab <path to repo> --commit <40-hex> --repo <owner/name> --out controls-configmap.yaml --check
 ```
 
-A viewer needs `get`, `list` and `watch` on that ConfigMap besides the object types above.
+The generator reads the repo only with `git show` and `git ls-tree`, so uncommitted edits are ignored. It also refuses to write a map whose shown text uses a word the UI must not say. A viewer needs `get`, `list` and `watch` on that ConfigMap and on every type the map names.
 
-## Fixture mode
+## Try it without a cluster
 
-Every screen with fake objects, fake commits and a made-up sample map, for a demo without a cluster. Open the Ledger with `?aegis-fixtures=1`; `?aegis-fixtures=0` turns it off. Only the Ledger switches it on; the list column and the dashboard card always read the live cluster. The session strip gets a button that edits the sample guardrails policy and reverts it six seconds later. A banner says the data is fake.
+Open the Ledger with `?aegis-fixtures=1` to see every screen with fake objects, fake commits and the sample map; `?aegis-fixtures=0` turns it off. A banner says the data is fake, and the session strip gets a button that edits a sample policy and reverts it six seconds later. Only the Ledger switches into fixture mode. The list column and the dashboard card always read the live cluster.
 
 ## Develop
 
-Node 24, Yarn 1. `@rancher/shell` is pinned to exactly 3.0.12, because Rancher 2.15.4 ships 3.0.12-rc.7.
+Node 24 and Yarn 1. `@rancher/shell` is pinned to exactly 3.0.12, because Rancher 2.15.4 ships 3.0.12-rc.7.
 
 ```bash
 yarn install
@@ -81,15 +160,9 @@ yarn lint
 yarn build-pkg aegis-governance
 ```
 
-Against a running Rancher (not tried yet):
-
-```bash
-API=https://<rancher-host> yarn dev
-```
-
 ## Ship
 
-Rancher's plugin cache fetches the built files over HTTPS, so they are committed here under `extensions/aegis-governance/<version>/` with a `.tgz` of the same tree and a `.sha256` list.
+Rancher's plugin cache fetches the built files over HTTPS, so each version is committed under `extensions/aegis-governance/<version>/`, with a `.tgz` of the same tree and a `.sha256` list.
 
 ```bash
 yarn package-extension                      # rebuild extensions/ reproducibly
@@ -97,7 +170,7 @@ yarn render-uiplugin <40-hex commit>        # the UIPlugin manifest, both URLs p
 yarn verify-published <40-hex commit>       # fetch the files at that commit and check every hash
 ```
 
-Pin to a commit, never a branch: the UIPlugin has no hash field, so the commit in both URLs is the only content pin. Apply the manifest with Fleet `correctDrift` so a hand edit rolls back.
+Pin to a commit, never a branch. The UIPlugin has no hash field, so the commit in both URLs is the only content pin. Apply the manifest with Fleet `correctDrift` so a hand edit rolls back.
 
 ## Not in this version
 
