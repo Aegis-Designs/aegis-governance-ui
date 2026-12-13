@@ -69,7 +69,9 @@
         "SAMPLE-01": {
           "title": "Sample gate 01",
           "command": "kubectl get sample -l gate=sample-01",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-12"
         }
       }
     },
@@ -122,7 +124,9 @@
         "SAMPLE-02": {
           "title": "Sample gate 02",
           "command": "kubectl get sample -l gate=sample-02",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-12"
         }
       }
     },
@@ -139,7 +143,7 @@
       "gates": [
         "SAMPLE-03"
       ],
-      "gap": "Sample gap text.",
+      "gap": "No admission policy refuses a model pod whose service account may read Secrets.",
       "files": [
         {
           "token": "policies/network/mcp-rule.yaml",
@@ -162,7 +166,9 @@
         "SAMPLE-03": {
           "title": "Sample gate 03",
           "command": "kubectl get sample -l gate=sample-03",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "open",
+          "date": null
         }
       }
     },
@@ -179,7 +185,7 @@
       "gates": [
         "SAMPLE-04"
       ],
-      "gap": "Sample gap text.",
+      "gap": "No sample image is signed yet, so the signature policy has nothing to allow.",
       "files": [
         {
           "token": "policies/admission/sample-baseline.yaml",
@@ -228,7 +234,9 @@
         "SAMPLE-04": {
           "title": "Sample gate 04",
           "command": "kubectl get sample -l gate=sample-04",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "fail",
+          "date": "2026-01-09"
         }
       },
       "remedy": {
@@ -237,7 +245,7 @@
         "proof": [
           "SAMPLE-04"
         ],
-        "doneWhen": "Sample done-when text for a pull request.",
+        "doneWhen": "One sample image is signed in CI, and the signature policy admits it.",
         "escalation": null
       }
     },
@@ -277,7 +285,9 @@
         "SAMPLE-05": {
           "title": "Sample gate 05",
           "command": "kubectl get sample -l gate=sample-05",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-10"
         }
       }
     },
@@ -369,7 +379,9 @@
         "SAMPLE-06": {
           "title": "Sample gate 06",
           "command": "kubectl get sample -l gate=sample-06",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-11"
         }
       }
     },
@@ -386,7 +398,7 @@
       "gates": [
         "SAMPLE-07"
       ],
-      "gap": "Sample gap text.",
+      "gap": "No control in the cluster can check whether an answer is right; the chat shows no warning banner yet.",
       "files": [],
       "objects": [],
       "skipped": [],
@@ -394,7 +406,9 @@
         "SAMPLE-07": {
           "title": "Sample gate 07",
           "command": "kubectl get sample -l gate=sample-07",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "unknown",
+          "date": null
         }
       }
     },
@@ -434,7 +448,9 @@
         "SAMPLE-08": {
           "title": "Sample gate 08",
           "command": "kubectl get sample -l gate=sample-08",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-08"
         }
       }
     },
@@ -459,7 +475,9 @@
         "SAMPLE-09": {
           "title": "Sample gate 09",
           "command": "kubectl get sample -l gate=sample-09",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "unknown",
+          "date": null
         }
       }
     },
@@ -512,23 +530,25 @@
         "SAMPLE-10": {
           "title": "Sample gate 10",
           "command": "kubectl get sample -l gate=sample-10",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "open",
+          "date": null
         }
       },
       "remedy": {
-        "item": "Sample open item that needs a yes first.",
+        "item": "The sample model's NeuVector process profile is still in Monitor.",
         "fix": "escalate",
         "proof": [
           "SAMPLE-10"
         ],
-        "doneWhen": "Sample done-when text.",
+        "doneWhen": "The process profile is in Protect after a rehearsal passes.",
         "escalation": "neuvector-protect"
       }
     },
     {
       "id": "C11",
       "line": 11,
-      "risk": "Sample platform control 11",
+      "risk": "Shadow AI",
       "related": "",
       "id2025": "n/a",
       "nist": "",
@@ -587,14 +607,16 @@
         "SAMPLE-11": {
           "title": "Sample gate 11",
           "command": "kubectl get sample -l gate=sample-11",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-10"
         }
       }
     },
     {
       "id": "C12",
       "line": 12,
-      "risk": "Sample platform control 12",
+      "risk": "Tenant isolation",
       "related": "",
       "id2025": "n/a",
       "nist": "",
@@ -604,7 +626,7 @@
       "gates": [
         "SAMPLE-12"
       ],
-      "gap": "Sample gap text.",
+      "gap": "Nothing refuses a change to the tenant policy label on a tenant namespace.",
       "files": [
         {
           "token": "tenants/sandbox/cluster.yaml",
@@ -692,14 +714,16 @@
         "SAMPLE-12": {
           "title": "Sample gate 12",
           "command": "kubectl get sample -l gate=sample-12",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "open",
+          "date": null
         }
       }
     },
     {
       "id": "C13",
       "line": 13,
-      "risk": "Sample platform control 13",
+      "risk": "Unsafe privileges and runtime escape",
       "related": "",
       "id2025": "n/a",
       "nist": "",
@@ -758,14 +782,16 @@
         "SAMPLE-13": {
           "title": "Sample gate 13",
           "command": "kubectl get sample -l gate=sample-13",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-12"
         }
       }
     },
     {
       "id": "C14",
       "line": 14,
-      "risk": "Sample platform control 14",
+      "risk": "Change control and audit",
       "related": "",
       "id2025": "n/a",
       "nist": "",
@@ -832,21 +858,23 @@
         "SAMPLE-14": {
           "title": "Sample gate 14",
           "command": "kubectl get sample -l gate=sample-14",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-06"
         }
       },
       "remedy": {
-        "item": "Sample setting outside Git.",
+        "item": "The main branch has no rule that requires a pull request.",
         "fix": "checklist",
         "proof": [],
-        "doneWhen": "Sample step one; sample step two; sample step three",
+        "doneWhen": "Add a ruleset on main that requires a pull request; require the validate check; record the change in the decision log",
         "escalation": null
       }
     },
     {
       "id": "C15",
       "line": 15,
-      "risk": "Sample platform control 15",
+      "risk": "Platform hardening",
       "related": "",
       "id2025": "n/a",
       "nist": "",
@@ -879,14 +907,16 @@
         "SAMPLE-15": {
           "title": "Sample gate 15",
           "command": "kubectl get sample -l gate=sample-15",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "pass",
+          "date": "2026-01-07"
         }
       }
     },
     {
       "id": "C16",
       "line": 16,
-      "risk": "Sample platform control 16",
+      "risk": "Unapproved AI deployments",
       "related": "",
       "id2025": "n/a",
       "nist": "",
@@ -896,7 +926,7 @@
       "gates": [
         "SAMPLE-16"
       ],
-      "gap": "Sample gap text.",
+      "gap": "The audit policy does not log who deleted a catalog entry.",
       "files": [
         {
           "token": "policies/admission/sample-blueprint-allowlist.yaml",
@@ -932,7 +962,9 @@
         "SAMPLE-16": {
           "title": "Sample gate 16",
           "command": "kubectl get sample -l gate=sample-16",
-          "passWhen": "Sample pass condition."
+          "passWhen": "Sample pass condition.",
+          "status": "open",
+          "date": null
         }
       }
     }

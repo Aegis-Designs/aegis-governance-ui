@@ -11,7 +11,7 @@ export default function(plugin: IPlugin): void {
 
   plugin.metadata = require('./package.json');
 
-  // AI Governance > Ledger, a cluster-level product (legacy DSL, inStore: 'cluster')
+  // AI Governance > Controls, a cluster-level product (legacy DSL, inStore: 'cluster')
   plugin.addProduct(require('./product'));
   plugin.addRoutes(routes);
 
@@ -30,7 +30,7 @@ export default function(plugin: IPlugin): void {
     weight:    3,
   });
 
-  // Sixteen dots on the local cluster's dashboard
+  // The ring and the most pressing line on the local cluster's dashboard
   plugin.addCard(CardLocation.CLUSTER_DASHBOARD_CARD, { cluster: ['local'] }, {
     label:     COPY.card.title,
     component: () => import('./components/DashboardCard.vue'),

@@ -30,7 +30,7 @@ let uidSeq = 0;
 function uid(): string {
   uidSeq++;
 
-  return `fixture-${ String(uidSeq).padStart(4, '0') }-0000-4000-8000-000000000000`;
+  return `sample-${ String(uidSeq).padStart(4, '0') }-0000-4000-8000-000000000000`;
 }
 
 function bundleOf(file: string): string {
@@ -69,7 +69,7 @@ function meta(name: string, namespace: string | null, generation: number, file?:
 
 function ok(type: string): any {
   return {
-    type, status: 'True', reason: type, message: 'fixture'
+    type, status: 'True', reason: type, message: 'sample'
   };
 }
 
@@ -79,7 +79,7 @@ function kubewarden(name: string, file: string): KObj {
   return {
     metadata: meta(name, null, 1, file),
     spec:     {
-      mode, module: 'registry.example.com/fixture/policy:v0.0.0', rules: [{ operations: ['CREATE'] }]
+      mode, module: 'registry.example.com/sample/policy:v0.0.0', rules: [{ operations: ['CREATE'] }]
     },
     status: {
       mode, policyStatus: 'active', conditions: [ok('PolicyActive'), ok('PolicyUniquelyReachable'), ok('PolicyServerConfigurationUpToDate')]
@@ -99,19 +99,19 @@ function guardrailsSpec(): any {
             {
               regex:    { action: 'Reject', matches: ['(?i)ignore (all )?previous instructions'] },
               response: {
-                statusCode: 403, message: 'Blocked by fixture policy.', headers: [{ name: 'x-guardrail', value: 'prompt-injection' }]
+                statusCode: 403, message: 'Blocked by sample policy.', headers: [{ name: 'x-guardrail', value: 'prompt-injection' }]
               }
             },
             {
               regex:    { action: 'Reject', matches: ['(?i)keylogger'] },
               response: {
-                statusCode: 403, message: 'Blocked by fixture policy.', headers: [{ name: 'x-guardrail', value: 'blocked-topic' }]
+                statusCode: 403, message: 'Blocked by sample policy.', headers: [{ name: 'x-guardrail', value: 'blocked-topic' }]
               }
             },
             {
               regex:    { action: 'Reject', builtins: ['Ssn', 'CreditCard'] },
               response: {
-                statusCode: 403, message: 'Blocked by fixture policy.', headers: [{ name: 'x-guardrail', value: 'pii' }]
+                statusCode: 403, message: 'Blocked by sample policy.', headers: [{ name: 'x-guardrail', value: 'pii' }]
               }
             },
             { regex: { action: 'Mask', builtins: ['Email', 'PhoneNumber'] } },
@@ -148,7 +148,7 @@ function budgetsSpec(): any {
       group: 'gateway.networking.k8s.io', kind: 'Gateway', name: 'agentgateway-proxy'
     }],
     traffic: {
-      apiKeyAuthentication: { mode: 'Strict', secretRef: { name: 'fixture-keys' } },
+      apiKeyAuthentication: { mode: 'Strict', secretRef: { name: 'sample-keys' } },
       rateLimit:            {
         conditional: [
           tenant('chat-ui', 60, 50000, 10),
@@ -196,7 +196,7 @@ function agentgateway(name: string, namespace: string, file: string): KObj {
 }
 
 function declared(name: string, namespace: string | null, file: string, type: string): KObj {
-  const spec: any = { fixture: true };
+  const spec: any = { sample: true };
 
   if (type === TYPES.NV_RULE) {
     spec.target = { policymode: name.includes('ollama') || name.includes('probe') ? 'Protect' : 'Monitor', selector: { name } };
@@ -211,7 +211,7 @@ function declared(name: string, namespace: string | null, file: string, type: st
 function gitRepo(name: string, namespace: string, ready = true): KObj {
   return {
     metadata: meta(name, namespace, 1),
-    spec:     { repo: 'https://example.com/fixture.git', branch: 'main' },
+    spec:     { repo: 'https://example.com/sample.git', branch: 'main' },
     status:   {
       commit:     FIXTURE_COMMIT,
       conditions: [{ type: 'Ready', status: ready ? 'True' : 'False' }],
@@ -263,7 +263,7 @@ export function buildFixtures(doc: ControlsDoc = SAMPLE_CONTROLS): Record<string
         break;
       case TYPES.AIWORKLOAD:
         add(ref.type, {
-          metadata: meta(ref.name, ref.namespace, 1, ref.file), spec: {}, status: { phase: 'Running', deployedSource: { version: '0.0.0-fixture' } }
+          metadata: meta(ref.name, ref.namespace, 1, ref.file), spec: {}, status: { phase: 'Running', deployedSource: { version: '0.0.0-sample' } }
         });
         break;
       case TYPES.CLUSTER_SCAN:
@@ -373,7 +373,7 @@ function fixtureReports(): KObj[] {
     results.forEach(([, r]) => summary[r]++);
 
     return {
-      metadata: { ...meta(`fixture-report-${ name }`, ns, 0), labels: { 'app.kubernetes.io/managed-by': 'kubewarden' } },
+      metadata: { ...meta(`sample-report-${ name }`, ns, 0), labels: { 'app.kubernetes.io/managed-by': 'kubewarden' } },
       scope:    {
         kind: 'Pod', name, namespace: ns
       },
@@ -383,8 +383,8 @@ function fixtureReports(): KObj[] {
   };
 
   return [
-    report('sample-chat', 'fixture-chat-0', [['kw.cap.sample-trusted-registries', 'pass'], ['kw.cap.sample-non-root-audit', 'fail'], ['kw.cap.sample-readonly-rootfs-audit', 'fail'], ['kw.capg.sample-baseline', 'pass']]),
-    report('sample-tenant-a-ns', 'fixture-server-0', [['kw.cap.sample-trusted-registries', 'fail'], ['kw.cap.sample-no-privileged', 'pass']]),
+    report('sample-chat', 'sample-chat-0', [['kw.cap.sample-trusted-registries', 'pass'], ['kw.cap.sample-non-root-audit', 'fail'], ['kw.cap.sample-readonly-rootfs-audit', 'fail'], ['kw.capg.sample-baseline', 'pass']]),
+    report('sample-tenant-a-ns', 'sample-server-0', [['kw.cap.sample-trusted-registries', 'fail'], ['kw.cap.sample-no-privileged', 'pass']]),
   ];
 }
 

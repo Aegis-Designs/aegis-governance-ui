@@ -6,7 +6,7 @@ import { COPY } from '../utils/copy';
 import { rowsFor } from '../utils/ledger';
 import { controlsFor, listFor, typeState } from '../utils/source';
 import { isEdited } from '../utils/drift';
-import { LEDGER_PAGE, PRODUCT, STORE, TYPES } from '../types';
+import { CONTROLS_PAGE, PRODUCT, STORE, TYPES } from '../types';
 
 const LIVE = { live: true };
 
@@ -75,9 +75,10 @@ export default {
   methods: {
     ledgerTo(rowId) {
       return {
-        name:   `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`,
-        params: { cluster: this.$route?.params?.cluster, product: PRODUCT },
-        query:  { row: rowId },
+        name:   `c-cluster-${ PRODUCT }-${ CONTROLS_PAGE }`,
+        params: {
+          cluster: this.$route?.params?.cluster, product: PRODUCT, id: rowId
+        },
       };
     },
   },

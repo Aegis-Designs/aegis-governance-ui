@@ -1,5 +1,5 @@
 /**
- * Level 1 remediation: the "Fix this" brief for a Ledger row and the text its
+ * Level 1 remediation: the "How to fix" brief for a control and the text its
  * buttons copy. These are pure functions (utils/actions.ts does the clipboard and
  * Liz). Nothing here writes to the cluster or the repo; the brief only tells a person (or Claude Code, or
  * Liz) what the fix is and how to prove it.
@@ -155,7 +155,7 @@ function slug(text: string): string {
 
 function header(b: Brief): string[] {
   return [
-    `Ledger row ${ b.id }: ${ b.risk }${ b.id2025 ? ` (2025: ${ b.id2025 })` : '' }`,
+    `Control ${ b.id }: ${ b.risk }${ b.id2025 ? ` (2025: ${ b.id2025 })` : '' }`,
     `Open item: ${ b.item }`,
     `Done when: ${ b.doneWhen }`,
   ];
@@ -165,7 +165,7 @@ function header(b: Brief): string[] {
 export function claudePrompt(b: Brief): string {
   const gateLine = b.gates.length ? b.gates.map((g) => g.id).join(', ') : '';
   const lines = [
-    `Work in ${ LAB_DIR }${ b.repo ? ` (${ b.repo })` : '' }, starting from main${ b.commit ? ` (the Ledger read the matrix at ${ b.commit.slice(0, 7) })` : '' }.`,
+    `Work in ${ LAB_DIR }${ b.repo ? ` (${ b.repo })` : '' }, starting from main${ b.commit ? ` (AI Governance read the matrix at ${ b.commit.slice(0, 7) })` : '' }.`,
     '',
     ...header(b),
     '',
@@ -215,7 +215,7 @@ export function gateCommands(b: Brief): string {
 /** The question "Ask Liz about this row" puts in Liz's input box. */
 export function lizQuestion(b: Brief): string {
   return [
-    `AI Governance Ledger row ${ b.id }, ${ b.risk }.`,
+    `AI Governance control ${ b.id }, ${ b.risk }.`,
     `Open item: ${ b.item }`,
     `Done when: ${ b.doneWhen }`,
     'Explain what this means for the cluster, which objects a fix would change, and show the YAML diff you would suggest. Do not apply or change anything.',
@@ -225,12 +225,12 @@ export function lizQuestion(b: Brief): string {
 /** The ui-context entry Liz shows as context while the brief is open. */
 export function lizContext(b: Brief): { tag: string; value: object; valueLabel: string; description: string } {
   return {
-    tag:         'aegis-ledger-row',
+    tag:         'aegis-governance-control',
     value:       {
       row: b.id, risk: b.risk, openItem: b.item, doneWhen: b.doneWhen, files: b.files, gates: b.gates.map((g) => g.id)
     },
     // Liz drops a label with whitespace in it (rancher-ai-ui 1.1.1 utils/context.ts).
-    valueLabel:  `Ledger-${ b.id }`,
-    description: 'AI Governance Ledger row',
+    valueLabel:  `Control-${ b.id }`,
+    description: 'AI Governance control',
   };
 }

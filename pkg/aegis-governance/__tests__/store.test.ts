@@ -114,7 +114,7 @@ describe('fixtures', () => {
     expect(text).toContain(FIXTURE_COMMIT);
     const uids = Object.values(fx).flat().map((o) => o.metadata.uid);
 
-    expect(uids.every((u) => u?.startsWith('fixture-'))).toBe(true);
+    expect(uids.every((u) => u?.startsWith('sample-'))).toBe(true);
   });
 
   it('render all 16 rows with every tone the legend names, grey included', () => {

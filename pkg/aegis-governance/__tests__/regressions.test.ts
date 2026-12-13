@@ -132,7 +132,9 @@ describe('review fixes', () => {
       }
     });
 
-    expect(w.findAll('[data-testid^="aegis-dot-"]').every((d) => d.attributes('data-tone') === 'none')).toBe(true);
+    const segs = w.findAll('[data-testid^="ag-seg-"]');
+
+    expect(segs.length === 0 || segs.every((d) => d.attributes('data-tone') === 'none')).toBe(true);
     expect(w.text()).not.toContain('f1c7f1c');
   });
 

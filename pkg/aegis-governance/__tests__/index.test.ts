@@ -62,7 +62,8 @@ describe('product', () => {
 
     product.init({ DSL: () => dsl }, {});
     expect(calls.product[0]).toMatchObject({ inStore: 'cluster', inExplorer: true });
-    expect(calls.virtualType.map((v: any) => v.route.name)).toEqual(['c-cluster-aegis-governance-ledger', 'c-cluster-aegis-governance-factory']);
-    expect(calls.basicType[0]).toEqual(['ledger', 'factory']);
+    expect(calls.virtualType.map((v: any) => v.route.name)).toEqual(['c-cluster-aegis-governance-controls']);
+    expect(calls.virtualType[0].labelKey).toBe('aegis.nav.controls');
+    expect(calls.basicType[0]).toEqual(['controls']);
   });
 });

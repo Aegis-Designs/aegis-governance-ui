@@ -153,7 +153,7 @@ describe('brief builder', () => {
   });
 
   it('splits a checklist row into steps', () => {
-    expect(buildBrief(sample('C14'), doc)!.checklist).toEqual(['Sample step one', 'sample step two', 'sample step three']);
+    expect(buildBrief(sample('C14'), doc)!.checklist).toEqual(['Add a ruleset on main that requires a pull request', 'require the validate check', 'record the change in the decision log']);
   });
 
   it('copes with a map from before 0.3.0 (no gateInfo, no remedy)', () => {
@@ -202,7 +202,7 @@ describe('copied text', () => {
     expect(lizQuestion(b)).toMatch(/Do not apply or change anything/);
     const c = lizContext(b);
 
-    expect(c.valueLabel).toBe('Ledger-C99');
+    expect(c.valueLabel).toBe('Control-C99');
     expect(/\s/.test(c.valueLabel)).toBe(false);
     expect(c.value).toMatchObject({ row: 'C99', gates: ['G-ONE', 'G-TWO'] });
   });

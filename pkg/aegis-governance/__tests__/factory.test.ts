@@ -245,7 +245,8 @@ describe('D-79 owed fixes', () => {
 
     product.init({ DSL: () => dsl }, {});
     expect(calls.product[0].ifGetter).toBe('aegis/onLocalCluster');
-    expect(calls.virtualType.map((v: any) => v.name)).toEqual(['ledger', 'factory']);
+    // 0.5.0: Controls only; the Software Factory page is hidden until its lab data exists (C1).
+    expect(calls.virtualType.map((v: any) => v.name)).toEqual(['controls']);
     const g = (aegisGetters as any).onLocalCluster;
 
     expect(g(aegisState(), {}, {}, { clusterId: 'local' })).toBe(true);
@@ -282,7 +283,7 @@ function mountFactory(store: any, cluster = 'local') {
       mocks: {
         $store: store, $route: { params: { cluster }, query: {} }, $router: { replace: jest.fn() }
       },
-      stubs: { 'router-link': { props: ['to'], template: '<a class="rl" :data-row="to.query.row"><slot /></a>' } },
+      stubs: { 'router-link': { props: ['to'], template: '<a class="rl" :data-row="to.params.id"><slot /></a>' } },
     },
   });
 }
@@ -304,7 +305,7 @@ describe('Factory page', () => {
     w.unmount();
   });
 
-  it('opens a card to its readings and links, the Ledger rows included', async() => {
+  it('opens a card to its readings and links, the controls included', async() => {
     const w = mountFactory(makeStore());
     const card = w.find('[data-testid="aegis-fx-card-demo-104"]');
 

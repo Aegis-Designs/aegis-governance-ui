@@ -1,54 +1,24 @@
 /**
- * The "Fix this" UI (0.3.0): buttons on cards and in the drawer, the brief's
- * three actions, Liz with and without her panel installed, and Esc order.
+ * "How to fix" (0.5.0): 0.3.1's Fix this brief, now a section of the peek.
+ * Its buttons copy a Claude Code prompt, the gate commands or a triage note;
+ * Ask Liz fills her input and opens her panel; and the most pressing line and
+ * ?fix= links land on it.
+ *
+ * Replaces the FixBrief modal tests and the Ledger card-button tests (0.3.0 to
+ * 0.4.0). The Esc order of the modal has no successor: the section is inline.
  */
 import { mount } from '@vue/test-utils';
-import Ledger from '../pages/Ledger.vue';
-import FixBrief from '../components/FixBrief.vue';
-import { aegisState, getters as aegisGetters, mutations } from '../store/aegis';
-import { SAMPLE_CONTROLS } from '../utils/ledger';
+import FixSection from '../components/FixSection.vue';
+import MostPressing from '../components/MostPressing.vue';
+import { resolveAll, SAMPLE_CONTROLS } from '../utils/ledger';
+import { mostPressing } from '../utils/rank';
+import { buildFixtures } from '../utils/fixtures';
 import { buildBrief } from '../utils/remedy';
+import { askLiz } from '../utils/actions';
+import { flush, makeStore, mountControls } from './harness';
 
 const doc = SAMPLE_CONTROLS;
 const sample = (id: string) => doc.rows.find((r) => r.id === id)!;
-
-function aegisStore() {
-  const state = aegisState();
-
-  mutations.setFixtureMode(state, true);
-  const g: Record<string, any> = {};
-
-  for (const [k, fn] of Object.entries(aegisGetters)) {
-    Object.defineProperty(g, `aegis/${ k }`, { get: () => (fn as any)(state) });
-  }
-  g['cluster/all'] = () => [];
-
-  return {
-    state, getters: g, dispatch: jest.fn().mockResolvedValue(undefined), commit: jest.fn()
-  };
-}
-
-/** A store with or without Liz's input module, recording every call. */
-function lizStore(withLiz: boolean) {
-  const calls: any[] = [];
-  const getters: Record<string, any> = { 'wm/tabs': [{ id: 'kubectl' }] };
-
-  if (withLiz) {
-    getters['rancher-ai-ui/input/text'] = '';
-  }
-
-  return {
-    calls,
-    getters,
-    state:    { wm: { tabs: [] } },
-    commit:   jest.fn((...a) => calls.push(['commit', ...a])),
-    dispatch: jest.fn((...a) => {
-      calls.push(['dispatch', ...a]);
-
-      return Promise.resolve(a[0] === 'ui-context/add' ? 'ctx-1' : undefined);
-    }),
-  };
-}
 
 let clip = '';
 
@@ -66,148 +36,133 @@ beforeEach(() => {
   });
 });
 
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-function mountBrief(id: string, store: any = lizStore(true)) {
-  return mount(FixBrief, {
-    props:  { brief: buildBrief(sample(id), doc)!, repoUrl: 'https://github.com/example/sample-lab' },
-    global: { mocks: { $store: store } },
-  });
+function mountFix(id: string) {
+  return mount(FixSection, { props: { brief: buildBrief(sample(id), doc)!, repoUrl: 'https://github.com/example/sample-lab' } });
 }
 
-describe('Fix brief actions', () => {
-  it('a PR row copies a Claude Code prompt, then the gate commands', async() => {
-    const w = mountBrief('C04');
+describe('How to fix section', () => {
+  it('a pull-request gap copies a Claude Code prompt, then the gate commands', async() => {
+    const w = mountFix('C04');
 
-    expect(w.find('[data-testid="aegis-copy-triage"]').exists()).toBe(false);
-    await w.find('[data-testid="aegis-copy-fix"]').trigger('click');
+    expect(w.find('[data-testid="ag-copy-triage"]').exists()).toBe(false);
+    expect(w.findAll('ol li')).toHaveLength(5);
+    await w.find('[data-testid="ag-copy-fix"]').trigger('click');
     await flush();
     expect(clip).toContain('scripts/validate.sh until it reports 0 FAIL');
     expect(clip).toContain('SAMPLE-04');
-    expect(w.find('[data-testid="aegis-fix-status"]').text()).toContain('Copied');
-    await w.find('[data-testid="aegis-copy-gates"]').trigger('click');
+    expect(clip).toContain('Control C04');
+    expect(w.find('[data-testid="ag-fix-status"]').text()).toBe('Copied');
+    expect(w.find('[data-testid="ag-fix-status"]').attributes('aria-live')).toBe('polite');
+    await w.find('[data-testid="ag-copy-gates"]').trigger('click');
     await flush();
     expect(clip).toContain('# SAMPLE-04');
     expect(clip).toContain('kubectl get sample -l gate=sample-04');
   });
 
-  it('a Needs triage row explains why and offers no Claude Code prompt', async() => {
-    const w = mountBrief('C10');
+  it('a Needs triage gap explains why and offers no Claude Code prompt', async() => {
+    const w = mountFix('C10');
 
-    expect(w.attributes('data-kind') || w.find('[data-kind]').attributes('data-kind')).toBe('escalate');
-    expect(w.find('[data-testid="aegis-copy-fix"]').exists()).toBe(false);
-    expect(w.find('[data-testid="aegis-fix-escalate"]').text()).toContain('promoting a NeuVector rule or process profile to Protect');
-    await w.find('[data-testid="aegis-copy-triage"]').trigger('click');
+    expect(w.attributes('data-kind')).toBe('escalate');
+    expect(w.find('[data-testid="ag-copy-fix"]').exists()).toBe(false);
+    expect(w.find('[data-testid="ag-fix-escalate"]').text()).toContain('This fix needs sign-off first.');
+    expect(w.find('[data-testid="ag-fix-escalate"]').text()).toContain('promoting a NeuVector rule or process profile to Protect');
+    await w.find('[data-testid="ag-copy-triage"]').trigger('click');
     await flush();
     expect(clip).toContain('Why it needs triage');
   });
 
-  it('a checklist row lists the steps and offers no Claude Code prompt', () => {
-    const w = mountBrief('C14');
+  it('a checklist gap lists its steps and offers no Claude Code prompt', () => {
+    const w = mountFix('C14');
 
-    expect(w.find('[data-testid="aegis-copy-fix"]').exists()).toBe(false);
-    expect(w.findAll('[data-testid="aegis-fix-checklist"] li')).toHaveLength(3);
+    expect(w.find('[data-testid="ag-copy-fix"]').exists()).toBe(false);
+    expect(w.findAll('ol li').map((li) => li.text())).toEqual(['Add a ruleset on main that requires a pull request', 'require the validate check', 'record the change in the decision log']);
   });
 
-  it('Ask Liz adds the row as ui-context, fills her input and opens her panel; closing drops the context', async() => {
-    const store = lizStore(true);
-    const w = mountBrief('C04', store);
+  it('links each file at the map\'s commit', () => {
+    const w = mountFix('C04');
+    const hrefs = w.findAll('a').map((a) => a.attributes('href'));
 
-    await w.find('[data-testid="aegis-ask-liz"]').trigger('click');
-    await flush();
-    const names = store.calls.map((c) => c[1]);
-
-    expect(names[0]).toBe('ui-context/add');
-    expect(store.calls[0][2]).toMatchObject({ tag: 'aegis-ledger-row', valueLabel: 'Ledger-C04' });
-    expect(names).toContain('rancher-ai-ui/input/text');
-    expect(store.calls.find((c) => c[1] === 'rancher-ai-ui/input/text')[2]).toMatch(/Do not apply or change anything/);
-    expect(names).toContain('wm/open');
-    expect(store.calls.find((c) => c[1] === 'wm/open')[2]).toMatchObject({ id: 'rancher-ai-ui', component: 'ChatComponent' });
-    expect(clip).toBe('');
-    expect(w.find('[data-testid="aegis-fix-status"]').text()).toContain('Liz is open');
-    w.unmount();
-    expect(store.calls.map((c) => c[1])).toContain('ui-context/remove');
-  });
-
-  it('without Liz installed, the question is copied and no panel is opened', async() => {
-    const store = lizStore(false);
-    const w = mountBrief('C04', store);
-
-    await w.find('[data-testid="aegis-ask-liz"]').trigger('click');
-    await flush();
-    expect(store.calls.map((c) => c[1])).not.toContain('wm/open');
-    expect(clip).toMatch(/Do not apply or change anything/);
-    expect(w.find('[data-testid="aegis-fix-status"]').text()).toContain('copied');
+    expect(hrefs.length).toBeGreaterThan(0);
+    expect(hrefs.every((h) => h?.includes(`/blob/${ doc.source.commit }/`))).toBe(true);
   });
 
   it('shows the text to copy by hand when the browser refuses the clipboard', async() => {
     (navigator.clipboard.writeText as jest.Mock).mockRejectedValueOnce(new Error('denied'));
     (document as any).execCommand = jest.fn(() => false);
-    const w = mountBrief('C04');
+    const w = mountFix('C04');
 
-    await w.find('[data-testid="aegis-copy-fix"]').trigger('click');
+    await w.find('[data-testid="ag-copy-fix"]').trigger('click');
     await flush();
-    expect(w.find('textarea').element.value).toContain('Ledger row C04');
-  });
-
-  it('Esc closes the brief', async() => {
-    const w = mountBrief('C04');
-
-    await w.find('[role="dialog"]').trigger('keydown', { key: 'Escape' });
-    expect(w.emitted('close')).toHaveLength(1);
+    expect((w.find('textarea').element as HTMLTextAreaElement).value).toContain('Control C04');
+    expect(w.find('[data-testid="ag-fix-status"]').text()).toContain('refused the clipboard');
   });
 });
 
-describe('Fix buttons in the Ledger', () => {
-  async function mountLedger(query: Record<string, string> = {}) {
-    const { reactive } = await import('vue');
-    const $route = reactive({ params: { cluster: 'local' }, query: { ...query } as Record<string, any> });
-    const $router = {
-      replace: jest.fn((to: any) => {
-        $route.query = { ...to.query };
-      })
-    };
-    const w = mount(Ledger, {
-      attachTo: document.body,
-      global:   {
-        mocks: {
-          $store: aegisStore(), $route, $router
-        },
-        stubs: { 'router-link': { template: '<a><slot /></a>' } },
-      },
-    });
+describe('Liz', () => {
+  it('Ask Liz adds the control as ui-context, fills her input and opens her panel; closing drops the context', async() => {
+    const store = makeStore({ liz: true });
+    const { w } = await mountControls({ params: { id: 'C04' }, store });
 
-    return { w, $route };
-  }
+    await w.find('[data-testid="ag-ask-liz"]').trigger('click');
+    await flush();
+    const names = store.calls.map((c: any) => c[1]);
 
-  it('cards with a gap or a remedy get a button; C10 reads Needs triage', async() => {
-    const { w } = await mountLedger();
-    const ids = w.findAll('[data-testid^="aegis-fix-btn-"]').map((b) => b.attributes('data-testid')!.replace('aegis-fix-btn-', ''));
-
-    expect(ids).toEqual(['C03', 'C04', 'C07', 'C10', 'C12', 'C14', 'C16']);
-    expect(w.find('[data-testid="aegis-fix-btn-C10"]').text()).toBe('Needs triage');
-    expect(w.find('[data-testid="aegis-fix-btn-C04"]').text()).toBe('Fix this');
+    expect(store.calls.find((c: any) => c[1] === 'ui-context/add')[2]).toMatchObject({ tag: 'aegis-governance-control', valueLabel: 'Control-C04' });
+    expect(store.calls.find((c: any) => c[1] === 'rancher-ai-ui/input/text')[2]).toMatch(/Do not apply or change anything/);
+    expect(names).toContain('wm/open');
+    expect(clip).toBe('');
+    expect(w.text()).toContain('Liz is open with this control as context.');
     w.unmount();
+    expect(store.calls.map((c: any) => c[1])).toContain('ui-context/remove');
   });
 
-  it('a card button opens the brief through ?fix=, and Esc closes the brief before the drawer', async() => {
-    const { w, $route } = await mountLedger({ row: 'C04' });
+  it('without Liz installed, askLiz copies the question and opens no panel', async() => {
+    const store = makeStore();
+    const r = await askLiz(store, buildBrief(sample('C04'), doc)!);
 
-    await w.find('[data-testid="aegis-drawer-fix"]').trigger('click');
-    expect($route.query.fix).toBe('C04');
-    await w.vm.$nextTick();
-    expect(w.find('[data-testid="aegis-fix-C04"]').exists()).toBe(true);
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    await w.vm.$nextTick();
+    expect(r).toMatchObject({ opened: false, copied: true });
+    expect(store.calls.map((c: any) => c[1])).not.toContain('wm/open');
+    expect(clip).toMatch(/Do not apply or change anything/);
+  });
+});
+
+describe('getting to How to fix', () => {
+  it('only controls with a gap or a remedy get the button; C10 reads Needs triage', async() => {
+    const withFix: string[] = [];
+
+    for (const r of doc.rows) {
+      const { w } = await mountControls({ params: { id: r.id } });
+      const b = w.find('[data-testid="ag-peek-fix"]');
+
+      if (b.exists()) {
+        withFix.push(`${ r.id }:${ b.text() }`);
+      }
+      w.unmount();
+    }
+    expect(withFix).toEqual(['C03:How to fix', 'C04:How to fix', 'C07:How to fix', 'C10:Needs triage', 'C12:How to fix', 'C14:How to fix', 'C16:How to fix']);
+  });
+
+  it('the most pressing line opens its control, and its fix button goes through ?fix=', async() => {
+    const { w, $route } = await mountControls();
+
+    await w.find('[data-testid="ag-pressing-open"]').trigger('click');
+    await flush();
+    expect($route.params.id).toBe('C06');
     expect($route.query.fix).toBeUndefined();
-    expect($route.query.row).toBe('C04');
-    w.unmount();
+    // With the settling rows filtered out of the map, the worst thing left is an open gap.
+    const gapOnly = { ...doc, rows: doc.rows.filter((r) => ['C10', 'C04', 'C01'].includes(r.id)) };
+    const pressing = mostPressing(resolveAll(gapOnly, (t) => buildFixtures()[t] || [], () => 'ready'));
+    const p = mount(MostPressing, { props: { pressing } });
+
+    expect(p.text()).toContain('Improper output handling has an open gap.');
+    expect(p.find('[data-testid="ag-pressing-fix"]').text()).toBe('Needs triage');
+    await p.find('[data-testid="ag-pressing-fix"]').trigger('click');
+    expect(p.emitted('fix')).toEqual([['C10']]);
   });
 
-  it('a ?fix= link opens straight into the brief', async() => {
-    const { w } = await mountLedger({ fix: 'C10' });
+  it('a ?fix= link opens straight into the section', async() => {
+    const { w } = await mountControls({ params: { id: 'C10' }, query: { fix: 'C10' } });
 
-    expect(w.find('[data-testid="aegis-fix-C10"]').attributes('data-kind')).toBe('escalate');
-    w.unmount();
+    expect(w.find('[data-testid="ag-fix-C10"]').attributes('data-kind')).toBe('escalate');
   });
 });

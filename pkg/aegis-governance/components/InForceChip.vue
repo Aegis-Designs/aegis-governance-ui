@@ -1,6 +1,7 @@
 <script>
 import ToneGlyph from './ToneGlyph.vue';
 import { COPY } from '../utils/copy';
+import { plainName } from '../utils/plain';
 
 let seq = 0;
 
@@ -41,6 +42,7 @@ export default {
   },
 
   methods: {
+    plainName,
     toggle() {
       if (this.noPopover) {
         this.$emit('select');
@@ -121,11 +123,19 @@ export default {
             v-if="ledgerTo"
             :to="ledgerTo(r.id)"
           >
-            {{ r.id }} {{ r.risk }}
+            {{ r.id }} {{ plainName(r.risk) }}
           </router-link>
-          <span v-else>{{ r.id }} {{ r.risk }}</span>
+          <span v-else>{{ r.id }} {{ plainName(r.risk) }}</span>
         </li>
       </ul>
+      <router-link
+        v-if="ledgerTo && rows.length"
+        class="aegis-popover-open"
+        :to="ledgerTo(rows[0].id)"
+        data-testid="aegis-popover-open"
+      >
+        {{ copy.popover.openRow }} ›
+      </router-link>
       <p
         v-else
         class="text-muted"
@@ -224,6 +234,12 @@ export default {
   margin-top: 6px;
   font-family: 'Roboto Mono', Menlo, Consolas, monospace;
   font-size: 12px;
+}
+
+.aegis-popover-open {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 600;
 }
 
 .aegis-popover-rows {

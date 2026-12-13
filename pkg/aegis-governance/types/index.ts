@@ -6,6 +6,8 @@
 
 export const PRODUCT = 'aegis-governance';
 export const STORE = 'aegis';
+/** The page (0.5.0). `ledger` stays a route alias so old links and bookmarks land here. */
+export const CONTROLS_PAGE = 'controls';
 export const LEDGER_PAGE = 'ledger';
 export const FACTORY_PAGE = 'factory';
 /** The only cluster the extension registers its product on (D-79). */
@@ -190,6 +192,7 @@ export interface ControlRow {
   id2025: string;
   nist: string;
   noClusterControl: boolean;
+  /** Kept in the map for the run of show; the UI never renders it (0.5.0). */
   beat: string;
   evidence: string;
   gates: string[];
@@ -216,10 +219,16 @@ export interface Remedy {
   escalation: Escalation | null;
 }
 
+export type GateStatus = 'pass' | 'fail' | 'open' | 'unknown';
+
 export interface GateInfo {
   title: string;
   command: string;
   passWhen: string;
+  /** From the Status column of docs/gates.md (generator 0.5.0 on); absent in older maps. */
+  status?: GateStatus;
+  /** ISO date (YYYY-MM-DD) of that status, or null. */
+  date?: string | null;
 }
 
 export interface ControlsDoc {
@@ -244,5 +253,7 @@ export interface TimelineEvent {
   toGen?: number;
   /** Set when the change and its revert both landed between two watch events. */
   race?: boolean;
+  /** GitRepo commit events only: the short commit it moved to. */
+  commit?: string;
   detail: string;
 }

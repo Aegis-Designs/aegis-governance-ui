@@ -4,7 +4,7 @@ import { bindingChip, bindingsFor, quotaLines } from '../utils/tenants';
 import { auditByPolicy, auditTotals, parsePolicy } from '../utils/audit';
 import { SAMPLE_CONTROLS, resolveRow } from '../utils/ledger';
 import { buildFixtures } from '../utils/fixtures';
-import RowDrawer from '../components/RowDrawer.vue';
+import ControlPeek from '../components/ControlPeek.vue';
 import { KObj, TYPES } from '../types';
 
 const L = 'policy.k3k.io/policy-name';
@@ -154,19 +154,19 @@ describe('rows with tenant and audit detail', () => {
     expect(o.chip.tone).toBe('info');
   });
 
-  it('the drawer shows the tenant tables and the audit table', () => {
+  it('the peek shows the tenant quotas and the audit counts', () => {
     const store = {
       getters: {}, dispatch: jest.fn(), commit: jest.fn()
     };
-    const w = mount(RowDrawer, {
+    const w = mount(ControlPeek, {
       props:  {
-        resolved: resolveRow(SAMPLE_CONTROLS.rows.find((r) => r.id === 'C06')!, list, ready), commit: SAMPLE_CONTROLS.source.commit, audit: auditByPolicy(list(TYPES.REPORT))
+        resolved: resolveRow(SAMPLE_CONTROLS.rows.find((r) => r.id === 'C06')!, list, ready), pos: 1, total: 16, doc: SAMPLE_CONTROLS, audit: auditByPolicy(list(TYPES.REPORT))
       },
       global: { mocks: { $store: store }, stubs: { 'router-link': { template: '<a><slot /></a>' } } },
     });
 
-    expect(w.findAll('[data-testid="aegis-tenant"]')).toHaveLength(3);
-    expect(w.find('[data-testid="aegis-audit-table"]').text()).toContain('sample-no-gpu');
+    expect(w.findAll('[data-testid="ag-tenant"]')).toHaveLength(3);
+    expect(w.find('[data-testid="ag-sec-audit"]').text()).toContain('sample-no-gpu');
   });
 });
 
@@ -223,16 +223,19 @@ describe('tenant edge cases', () => {
     expect(bindingChip(b, true).tone).toBe('warn');
   });
 
-  it('the drawer says the lists were not read, instead of claiming no namespace is bound', () => {
+  it('the peek says the lists were not read, instead of claiming no namespace is bound', () => {
     const store = {
       getters: {}, dispatch: jest.fn(), commit: jest.fn()
     };
-    const w = mount(RowDrawer, {
-      props:  { resolved: resolveRow(c12, list, (t) => (t === TYPES.NAMESPACE ? 'error' : 'ready')), commit: SAMPLE_CONTROLS.source.commit },
+    const w = mount(ControlPeek, {
+      props:  {
+        resolved: resolveRow(c12, list, (t) => (t === TYPES.NAMESPACE ? 'error' : 'ready')), pos: 1, total: 16, doc: SAMPLE_CONTROLS
+      },
       global: { mocks: { $store: store }, stubs: { 'router-link': { template: '<a><slot /></a>' } } },
     });
+    const budgets = w.find('[data-testid="ag-sec-budgets"]');
 
-    expect(w.find('[data-testid="aegis-tenant-notread"]').exists()).toBe(true);
-    expect(w.find('[data-testid="aegis-unbound"]').exists()).toBe(false);
+    expect(budgets.find('[data-testid="ag-empty"]').text()).toContain('could not be read');
+    expect(budgets.text()).not.toContain('no namespace carries its policy label');
   });
 });

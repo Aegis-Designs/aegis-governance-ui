@@ -91,7 +91,7 @@ export function observeOne(t: Track, obj: KObj): NewEvent[] {
     const commit: string | undefined = obj.status?.commit;
 
     if (commit && t.lastCommit && commit !== t.lastCommit) {
-      out.push(event('commit', t, COPY.strip.commitMoved(shaShort(t.lastCommit), shaShort(commit))));
+      out.push(event('commit', t, COPY.strip.commitMoved(shaShort(t.lastCommit), shaShort(commit)), { commit: shaShort(commit) }));
     }
     if (commit) {
       t.lastCommit = commit;
