@@ -136,3 +136,20 @@ describe('Controls list', () => {
     w.unmount();
   });
 });
+
+describe('local only (D-79)', () => {
+  it('lists nothing when the page is opened on another cluster', async() => {
+    const store = makeStore({ fixtures: false });
+    const { w } = await mountControls({ store, params: { cluster: 'c-m-downstream' } });
+
+    expect(w.find('[data-testid="ag-notlocal"]').exists()).toBe(true);
+    expect(store.dispatch.mock.calls.filter((c: any[]) => c[0] === 'aegis/prefetch')).toEqual([]);
+  });
+
+  it('loads the map on the local cluster', async() => {
+    const store = makeStore({ fixtures: false });
+
+    await mountControls({ store });
+    expect(store.dispatch.mock.calls.some((c: any[]) => c[0] === 'aegis/prefetch')).toBe(true);
+  });
+});

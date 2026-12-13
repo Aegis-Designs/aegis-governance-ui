@@ -36,13 +36,13 @@ describe('extension entry point', () => {
     expect(packageJson.rancher.annotations).not.toHaveProperty('catalog.cattle.io/prime-only');
   });
 
-  it('adds the column to the three policy lists only', () => {
+  it('adds the column to the three policy lists on the local cluster only', () => {
     expect(COLUMN_TYPES).toEqual([TYPES.CAP, TYPES.CAPG, TYPES.AGPOL]);
-    expect(plugin.addTableColumn).toHaveBeenCalledWith('resource-list', { resource: COLUMN_TYPES }, expect.objectContaining({ formatter: FORMATTER, label: 'In force' }));
+    expect(plugin.addTableColumn).toHaveBeenCalledWith('resource-list', { resource: COLUMN_TYPES, cluster: ['local'] }, expect.objectContaining({ formatter: FORMATTER, label: 'In force' }));
   });
 
-  it('adds the hidden prefetch panel on the same lists', () => {
-    expect(plugin.addPanel).toHaveBeenCalledWith('resource-list', { resource: COLUMN_TYPES }, expect.objectContaining({ component: expect.any(Function) }));
+  it('adds the hidden prefetch panel on the same lists, local cluster only', () => {
+    expect(plugin.addPanel).toHaveBeenCalledWith('resource-list', { resource: COLUMN_TYPES, cluster: ['local'] }, expect.objectContaining({ component: expect.any(Function) }));
   });
 
   it('registers the aegis store, the product, the routes and the local dashboard card', () => {

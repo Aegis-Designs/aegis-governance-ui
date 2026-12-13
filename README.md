@@ -13,7 +13,7 @@
 |---|---|
 | **Runs in** | Rancher Prime 2.15.4, as a UI extension (Vue 3, `@rancher/shell` 3.0.12) |
 | **Reads** | Kubewarden, agentgateway, NeuVector, k3k (SUSE Virtual Clusters), Fleet and the CIS scan, through the shell's Steve store |
-| **Shows on** | The `local` cluster only, as **AI Governance > Controls**. Other clusters get no menu entry |
+| **Shows on** | The `local` cluster only, as **AI Governance > Controls**. Other clusters get no menu entry, no list column and no reads |
 | **Maps to** | OWASP Top 10 for LLM Applications 2026, with the 2025 id alongside, plus your own platform rows |
 | **Writes** | Nothing: it has no backend, makes no network calls, and never changes the cluster or Git |
 | **Holds** | No content of any one lab. The control map lives in the cluster, and the bundled sample uses made-up names and `example.com` |
@@ -67,7 +67,7 @@ The `local` cluster's dashboard gets a ring with one segment per control, "7 of 
 
 <img alt="The dashboard card: the ring, the count in force and the most pressing line" src="docs/images/dashboard-card.png" width="420">
 
-The extension also adds an **In force** column to the Kubewarden ClusterAdmissionPolicy, ClusterAdmissionPolicyGroup and agentgateway AgentgatewayPolicy lists. Click a chip for its facts, the bundle commit and the controls that name the object.
+The extension also adds an **In force** column to the Kubewarden ClusterAdmissionPolicy, ClusterAdmissionPolicyGroup and agentgateway AgentgatewayPolicy lists on the `local` cluster. Click a chip for its facts, the bundle commit and the controls that name the object.
 
 ## Reading the status words
 

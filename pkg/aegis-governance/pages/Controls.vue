@@ -197,9 +197,12 @@ export default {
 
     // Watchers first, synchronously, so Vue stops them when the page unmounts.
     observeTypes(this, [...new Set([...DRIFT_TYPES, TYPES.GIT_REPO, TYPES.BUNDLE_DEPLOY])]);
-    this.$store.dispatch(`${ STORE }/prefetch`, {
-      types, allowFixtureSwitch: true, controls: true
-    });
+    // Local only (D-79): on a typed URL for another cluster the page says so and lists nothing there.
+    if (!this.notLocal) {
+      this.$store.dispatch(`${ STORE }/prefetch`, {
+        types, allowFixtureSwitch: true, controls: true
+      });
+    }
     this.unbind = listenKeys(this.onAction);
     this.timer = setInterval(() => {
       this.now = Date.now();
@@ -328,6 +331,11 @@ export default {
     },
     async useLive() {
       await this.$router.replace(this.route(this.openId, this.cleanQuery({ 'aegis-fixtures': '0' })));
+      if (this.clusterId && this.clusterId !== LOCAL_CLUSTER) {
+        this.$store.dispatch(`${ STORE }/setFixtures`, false);
+
+        return;
+      }
       this.$store.dispatch(`${ STORE }/prefetch`, {
         types: [...EXTRA_TYPES, TYPES.GIT_REPO, TYPES.BUNDLE, TYPES.BUNDLE_DEPLOY], allowFixtureSwitch: true, controls: true
       });

@@ -5,7 +5,7 @@
  *
  * Live and fixture data never mix. Live drift and events are kept apart from
  * fixture drift and events, the list-page column and the dashboard card always
- * read live, and only the Ledger page can switch fixture mode on.
+ * read live, and only the Controls page can switch fixture mode on.
  *
  * The shell resets the cluster store when the cluster or the product's store
  * changes, but it does not reset this module. So the module records the
@@ -73,7 +73,7 @@ function session(state: AegisState): Session {
 }
 
 export const getters = {
-  /** Type state for the Ledger: everything reads "ready" in fixture mode. */
+  /** Type state for the Controls page: everything reads "ready" in fixture mode. */
   typeStateFor:      (state: AegisState) => (type: string): TypeState | undefined => (state.fixtureMode ? 'ready' : state.typeState[type]),
   /** Type state of the live cluster store, whatever the mode. */
   liveTypeStateFor:  (state: AegisState) => (type: string): TypeState | undefined => state.typeState[type],
@@ -179,7 +179,7 @@ export const actions = {
    *
    * `live: true` loads live data even in fixture mode (the column and the card).
    * `allowFixtureSwitch: true` lets the URL or localStorage switch fixture mode
-   * on or off; only the Ledger passes it.
+   * on or off; only the Controls page passes it.
    */
   async prefetch({
     state, commit, rootGetters, dispatch
@@ -268,7 +268,7 @@ export const actions = {
       commit('setControlsState', code === 404 || code === 'NotFound' ? 'missing' : 'error');
       if (!state.warned.controls) {
         commit('noteWarned', 'controls');
-        console.warn(`[aegis-governance] control map ConfigMap ${ CONTROLS_ID } not readable; the Ledger stays empty`, e); // eslint-disable-line no-console
+        console.warn(`[aegis-governance] control map ConfigMap ${ CONTROLS_ID } not readable; the Controls page stays empty`, e); // eslint-disable-line no-console
       }
     }
   },

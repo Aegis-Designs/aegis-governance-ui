@@ -18,9 +18,10 @@ export default function(plugin: IPlugin): void {
   // The `aegis` store: type load state, spec-hash tracks, session timeline, fixtures
   plugin.addDashboardStore(STORE, aegisStore.specifics, aegisStore.config);
 
-  // Hidden prefetch panel on the three list pages, then the "In force" column
-  plugin.addPanel(PanelLocation.RESOURCE_LIST, { resource: COLUMN_TYPES }, { component: () => import('./components/PrefetchPanel.vue') });
-  plugin.addTableColumn(TableColumnLocation.RESOURCE, { resource: COLUMN_TYPES }, {
+  // Hidden prefetch panel on the three list pages, then the "In force" column.
+  // Local only (D-79): the control map describes `local`, so neither reads another cluster.
+  plugin.addPanel(PanelLocation.RESOURCE_LIST, { resource: COLUMN_TYPES, cluster: ['local'] }, { component: () => import('./components/PrefetchPanel.vue') });
+  plugin.addTableColumn(TableColumnLocation.RESOURCE, { resource: COLUMN_TYPES, cluster: ['local'] }, {
     name:      'aegis-in-force',
     label:     COPY.column.label,
     getValue:  (row: any) => row,
