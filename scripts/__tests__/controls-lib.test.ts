@@ -148,11 +148,50 @@ describe('gates and remediation (0.3.0)', () => {
 
     expect(Object.keys(g).sort()).toEqual(['T-ALIAS', 'T-BP-1', 'T-BP-2', 'T-ONE', 'T-TWO']);
     expect(g['T-ONE']).toEqual({
-      title: 'First check', command: "kubectl get x -o yaml | grep -E 'a|b'", passWhen: 'ready; label pod-security.kubernetes.io/enforce=baseline'
+      title: 'First check', command: "kubectl get x -o yaml | grep -E 'a|b'", passWhen: 'ready; label pod-security.kubernetes.io/enforce=baseline', status: 'open', date: null
     });
+    // "passed" with no date is not a recorded pass.
+    expect(g['T-TWO']).toMatchObject({ status: 'unknown', date: null });
     expect(g['T-ONE'].prose).not.toMatch(/enforce/);
     expect(g['T-ALIAS']).toBe(g['T-TWO']);
     expect(lib.gateInfo(['T-BP-1 to 2', 'T-NOPE'], g)).toEqual({ 'T-BP-1': g['T-BP-1'], 'T-BP-2': g['T-BP-2'] });
+  });
+
+  it('reads the recorded result of a gate from its Status cell (0.5.0)', () => {
+    const cases: [string, object][] = [
+      ['**PASS, 2026-12-12** (CI, run 1, push to `main`)', { status: 'pass', date: '2026-12-12' }],
+      ['passed 2026-12-08: four Ingresses', { status: 'pass', date: '2026-12-08' }],
+      ['PASS 2026-12-08 for what it checks now', { status: 'pass', date: '2026-12-08' }],
+      ['FAIL 2026-12-03: curl times out', { status: 'fail', date: '2026-12-03' }],
+      ['failed 2026-12-03', { status: 'fail', date: '2026-12-03' }],
+      ['open', { status: 'open', date: null }],
+      ['**open**', { status: 'open', date: null }],
+      // Anything else is not read as a pass: partial, superseded, half or waived results.
+      ['partial 2026-12-08: curl times out', { status: 'unknown', date: null }],
+      ['cluster half passed 2026-12-08', { status: 'unknown', date: null }],
+      ['superseded: the old OS was wiped', { status: 'unknown', date: null }],
+      ['ran with waivers, 2026-12-07', { status: 'unknown', date: null }],
+      ['', { status: 'unknown', date: null }],
+    ];
+
+    cases.forEach(([cell, want]) => expect([cell, lib.gateStatus(cell)]).toEqual([cell, want]));
+    expect(lib.gateStatus(undefined)).toEqual({ status: 'unknown', date: null });
+  });
+
+  it('carries the status and date into gateInfo, and keeps the shown text free of them', () => {
+    const md = [
+      '| Gate | Command | Pass when | Status |',
+      '|---|---|---|---|',
+      '| G-A Check A | `a` | ok | **PASS, 2026-12-12** (r620 `local`) |',
+      '| G-B Check B | `b` | ok | FAIL 2026-12-01 |',
+    ].join('\n');
+    const info = lib.gateInfo(['G-A', 'G-B'], lib.parseGates(md));
+
+    expect(info['G-A']).toEqual({
+      title: 'Check A', command: 'a', passWhen: 'ok', status: 'pass', date: '2026-12-12'
+    });
+    expect(info['G-B']).toMatchObject({ status: 'fail', date: '2026-12-01' });
+    expect(JSON.parse(JSON.stringify(info))['G-A'].status).toBe('pass');
   });
 
   const REM = (rows: string[]) => [

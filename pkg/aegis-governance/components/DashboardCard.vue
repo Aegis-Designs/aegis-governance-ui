@@ -1,31 +1,37 @@
 <script>
-import PostureRing from './PostureRing.vue';
-import ToneGlyph from './ToneGlyph.vue';
+import AgRoot from './AgRoot.vue';
+import MostPressing from './MostPressing.vue';
 import { COPY } from '../utils/copy';
-import { TONES } from '../utils/posture';
-import { resolveAll, toneCounts } from '../utils/ledger';
-import { headerRepos } from '../utils/fleet';
+import { arcPath } from '../utils/posture';
+import { resolveAll } from '../utils/ledger';
+import { plainName } from '../utils/plain';
+import { mostPressing, rowStatus, STATUS_TONE } from '../utils/rank';
 import { controlsFor, listFor, typeState } from '../utils/source';
 import {
-  EXTRA_TYPES, LEDGER_PAGE, PRODUCT, STORE, TYPES
+  CONTROLS_PAGE, EXTRA_TYPES, PRODUCT, STORE, TYPES
 } from '../types';
 
 const LIVE = { live: true };
+const SIZE = 132;
+const THICK = 12;
+const GAP = 3;
 
 /**
- * Cluster dashboard card: one dot per Ledger row and the synced commits. A dot
- * is grey when an object is missing or a type is not found; it never turns
- * green on missing data. It always reads the live cluster store, never fixtures.
+ * The local cluster's dashboard card: a ring with one segment per control,
+ * coloured by its status, "12 of 16 in force" in the middle, the most pressing
+ * line under it, and one link. It always reads the live cluster, never sample
+ * data, and a segment is grey when nothing could be read: it never turns
+ * green on missing data.
  */
 export default {
   name: 'AegisDashboardCard',
 
-  components: { PostureRing, ToneGlyph },
+  components: { AgRoot, MostPressing },
 
   props: { resource: { type: Object, default: () => ({}) } },
 
   data() {
-    return { copy: COPY, tones: TONES };
+    return { copy: COPY, size: SIZE };
   },
 
   computed: {
@@ -37,15 +43,27 @@ export default {
     mapState() {
       return controlsFor(this.$store, LIVE).state;
     },
-    counts() {
-      return toneCounts(this.rows);
+    inForce() {
+      return this.rows.filter((r) => rowStatus(r) === 'inforce').length;
     },
-    repos() {
-      return headerRepos(listFor(this.$store, TYPES.GIT_REPO, LIVE) || []);
+    pressing() {
+      return mostPressing(this.rows);
     },
-    ledgerRoute() {
+    segments() {
+      const n = this.rows.length;
+      const c = SIZE / 2;
+      const step = 360 / Math.max(1, n);
+
+      return this.rows.map((r, i) => ({
+        id:   r.row.id,
+        tone: STATUS_TONE[rowStatus(r)],
+        d:    arcPath(c, c, c - 2, c - 2 - THICK, i * step + GAP / 2, (i + 1) * step - GAP / 2),
+        tip:  `${ r.row.id } ${ plainName(r.row.risk) }: ${ COPY.status.word[rowStatus(r)] }`,
+      }));
+    },
+    route() {
       return {
-        name:   `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`,
+        name:   `c-cluster-${ PRODUCT }-${ CONTROLS_PAGE }`,
         params: { cluster: this.$route?.params?.cluster, product: PRODUCT },
       };
     },
@@ -56,156 +74,121 @@ export default {
       types: [...EXTRA_TYPES, TYPES.GIT_REPO], live: true, controls: true
     });
   },
-
-  methods: {
-    rowRoute(id) {
-      return { ...this.ledgerRoute, query: { row: id } };
-    },
-    go(id) {
-      this.$router.push(this.rowRoute(id));
-    },
-  },
 };
 </script>
 
 <template>
-  <div
-    class="aegis-card"
-    data-testid="aegis-card"
-  >
-    <p
-      v-if="!rows.length"
-      class="text-muted"
-      data-testid="aegis-card-nomap"
+  <AgRoot>
+    <div
+      class="ag-card"
+      data-testid="aegis-card"
     >
-      {{ copy.map.status(mapState) }}
-    </p>
-    <template v-else>
-      <div class="aegis-card-top">
-        <PostureRing
-          :rows="rows"
-          :counts="counts"
-          :size="190"
-          class="aegis-card-ring"
-          @open="go"
-        />
-        <ul class="aegis-card-legend">
-          <li
-            v-for="t in tones"
-            :key="t"
+      <p
+        v-if="!rows.length"
+        class="ag-empty"
+        data-testid="aegis-card-nomap"
+      >
+        {{ copy.map.status(mapState) }}
+      </p>
+      <template v-else>
+        <div class="ag-card-top">
+          <svg
+            class="ag-ring"
+            :width="size"
+            :height="size"
+            :viewBox="`0 0 ${ size } ${ size }`"
+            role="img"
+            :aria-label="copy.card.ring(inForce, rows.length)"
+            data-testid="ag-ring"
           >
-            <ToneGlyph :tone="t" />
-            <span>{{ copy.posture.toneName[t] }}</span>
-            <strong>{{ counts[t] }}</strong>
-          </li>
-        </ul>
-      </div>
-      <ol class="aegis-dots">
-        <li
-          v-for="r in rows"
-          :key="r.row.id"
+            <path
+              v-for="s in segments"
+              :key="s.id"
+              :d="s.d"
+              class="ag-seg"
+              :class="`ag-seg-${ s.tone }`"
+              :data-testid="`ag-seg-${ s.id }`"
+              :data-tone="s.tone"
+            >
+              <title>{{ s.tip }}</title>
+            </path>
+            <text
+              :x="size / 2"
+              :y="size / 2 - 2"
+              text-anchor="middle"
+              class="ag-ring-n"
+              data-testid="ag-ring-center"
+            >{{ copy.card.center(inForce, rows.length) }}</text>
+            <text
+              :x="size / 2"
+              :y="size / 2 + 16"
+              text-anchor="middle"
+              class="ag-ring-word"
+            >{{ copy.card.centerWord }}</text>
+          </svg>
+          <MostPressing
+            class="ag-card-pressing"
+            :pressing="pressing"
+            :actions="false"
+          />
+        </div>
+        <router-link
+          :to="route"
+          class="ag-card-open"
+          data-testid="ag-card-open"
         >
-          <router-link
-            :to="rowRoute(r.row.id)"
-            class="aegis-dot-link"
-            :title="`${ r.row.id } ${ r.row.risk }`"
-            :data-testid="`aegis-dot-${ r.row.id }`"
-            :data-tone="r.tone"
-          >
-            <ToneGlyph :tone="r.tone" />
-            <span class="aegis-dot-id">{{ r.row.id }}</span>
-          </router-link>
-        </li>
-      </ol>
-    </template>
-    <p class="aegis-card-counts">
-      {{ copy.card.counts(counts.ok, counts.info, counts.warn, counts.error, counts.none) }}
-    </p>
-    <p class="aegis-card-sync">
-      <span
-        v-for="r in repos"
-        :key="r.name"
-      >{{ r.name }} @{{ r.commit ? r.commit.slice(0, 7) : copy.ledger.noRepo }}</span>
-    </p>
-    <router-link
-      :to="ledgerRoute"
-      class="aegis-card-open"
-    >
-      {{ copy.card.open }} ›
-    </router-link>
-  </div>
+          {{ copy.card.open }} ›
+        </router-link>
+      </template>
+    </div>
+  </AgRoot>
 </template>
 
 <style lang="scss" scoped>
-.aegis-card { font-size: 14px; }
-
-.aegis-card-top {
+.ag-card-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
-  margin-bottom: 10px;
 }
 
-.aegis-card-ring { flex: none; }
+.ag-ring { flex: none; }
 
-.aegis-card-legend {
+.ag-seg { fill: var(--ag-none); }
+.ag-seg-ok { fill: var(--ag-ok); }
+.ag-seg-info { fill: var(--ag-info); }
+.ag-seg-warn { fill: var(--ag-warn); }
+.ag-seg-error { fill: var(--ag-bad); }
+
+// No data: an outline, never a fill.
+.ag-seg-none {
+  fill: transparent;
+  stroke: var(--ag-none);
+  stroke-dasharray: 2 2;
+}
+
+.ag-ring-n {
+  fill: var(--ag-ink);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ag-ring-word {
+  fill: var(--ag-muted);
+  font-size: 12px;
+}
+
+.ag-card-pressing {
   flex: 1;
-  min-width: 120px;
-  margin: 0;
+  min-width: 180px;
+  min-height: 0;
   padding: 0;
-  list-style: none;
-
-  li {
-    display: grid;
-    grid-template-columns: 14px 1fr auto;
-    gap: 8px;
-    align-items: center;
-    padding: 2px 0;
-  }
-
-  strong { font-family: 'Roboto Mono', Menlo, Consolas, monospace; }
+  border: 0;
 }
 
-.aegis-dots {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
+.ag-card-open {
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: 600;
 }
-
-.aegis-dot-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 3px 0;
-  border-radius: 3px;
-  text-decoration: none;
-
-  &:hover { background: var(--sortable-table-hover-bg, var(--box-bg)); }
-}
-
-.aegis-dot-id {
-  color: var(--body-text);
-  font-family: 'Roboto Mono', Menlo, Consolas, monospace;
-  font-size: 13px;
-}
-
-.aegis-card-counts, .aegis-card-sync {
-  margin: 4px 0;
-  font-size: 13px;
-}
-
-.aegis-card-sync {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  color: var(--muted);
-  font-family: 'Roboto Mono', Menlo, Consolas, monospace;
-}
-
-.aegis-card-open { font-weight: 600; }
 </style>

@@ -1,0 +1,131 @@
+// Aegis Governance 0.5.0 visual system. Every --ag-* token points at a Rancher
+// theme variable, so the page follows the light, dark, suse and modern themes
+// with no colour of its own. No hex or rgb values here or in any .vue style.
+//
+// Rules sit on --border, not --subtle-border: in the modern dark theme
+// --subtle-border equals --box-bg, so a hairline drawn with it disappears.
+// Secondary text mixes the body text into the surface instead of using --muted:
+// dark --muted on --box-bg reads 3.5:1, under the 4.5:1 that 12px text needs;
+// the mix reads above 9:1 in dark and above 6:1 in light.
+//
+// Motion: the peek slides in (180ms) and the row wash fades (120ms). Nothing
+// else moves, and both sit inside prefers-reduced-motion: no-preference.
+//
+// Shell theme sources: @rancher/shell 3.0.12 assets/styles/themes/_light.scss,
+// _dark.scss, _suse.scss and _modern.scss.
+
+.ag-root {
+  --ag-card: var(--box-bg);
+  --ag-canvas: var(--body-bg);
+  --ag-line: var(--border);
+  --ag-ink: var(--body-text);
+  --ag-muted: color-mix(in srgb, var(--body-text) 70%, var(--box-bg));
+  --ag-accent: var(--primary);
+  --ag-wash: color-mix(in srgb, var(--primary) 10%, transparent);
+  --ag-ok: var(--success);
+  --ag-warn: var(--warning);
+  --ag-bad: var(--error);
+  --ag-info: var(--info);
+  --ag-none: var(--muted);
+  --ag-track: var(--progress-bg);
+  --ag-mono: 'Roboto Mono', Menlo, Consolas, monospace;
+  --ag-ease: cubic-bezier(.22, 1, .36, 1);
+
+  container: ag / inline-size;
+  color: var(--ag-ink);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+
+  *:focus-visible {
+    outline: 2px solid var(--ag-accent);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 { margin: 0; color: var(--ag-ink); }
+
+  // Rancher gives every button a 40px minimum; these are sized on purpose.
+  :where(button:not(.btn)) { min-height: 0; }
+
+  .ag-mono {
+    color: var(--ag-muted);
+    font-family: var(--ag-mono);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .ag-meta {
+    color: var(--ag-muted);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  // One button look: 32px, quiet until hovered, the accent only on primary.
+  .ag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--ag-line);
+    border-radius: 6px;
+    background: var(--ag-card);
+    color: var(--ag-ink);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { background: var(--ag-canvas); }
+    &:disabled { cursor: default; opacity: .6; }
+  }
+
+  .ag-btn-primary {
+    border-color: var(--ag-accent);
+    background: var(--ag-accent);
+    color: var(--primary-text, var(--body-bg));
+
+    &:hover { background: var(--ag-accent); filter: brightness(1.08); }
+  }
+
+  .ag-btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .ag-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ag-accent);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  // A visually hidden live region or label.
+  .ag-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  // "No data": a dashed outline and the word, never a pattern.
+  .ag-empty {
+    padding: 10px 12px;
+    border: 1px dashed var(--ag-line);
+    border-radius: 6px;
+    color: var(--ag-muted);
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ag-root .ag-btn { transition: background-color 120ms ease; }
+}

@@ -102,7 +102,7 @@ export default {
     <header class="aegis-factory-head">
       <div>
         <div class="aegis-crumb">
-          {{ copy.ledger.product }}
+          {{ copy.product }}
         </div>
         <h1 class="m-0">
           {{ copy.factory.title }}
@@ -146,7 +146,7 @@ export default {
       </p>
       <ul
         class="aegis-factory-legend"
-        :aria-label="copy.ledger.legend"
+        :aria-label="copy.factory.legend"
       >
         <li
           v-for="t in tones"

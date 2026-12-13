@@ -2,7 +2,7 @@
 import ToneGlyph from './ToneGlyph.vue';
 import { COPY } from '../utils/copy';
 import { changeLinks } from '../utils/factory';
-import { LEDGER_PAGE, PRODUCT } from '../types';
+import { CONTROLS_PAGE, PRODUCT } from '../types';
 
 /**
  * One change on the Factory board. The head shows the record (id, title,
@@ -45,9 +45,10 @@ export default {
   methods: {
     ledgerRoute(id) {
       return {
-        name:   `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`,
-        params: { cluster: this.cluster, product: PRODUCT },
-        query:  { row: id },
+        name:   `c-cluster-${ PRODUCT }-${ CONTROLS_PAGE }`,
+        params: {
+          cluster: this.cluster, product: PRODUCT, id
+        },
       };
     },
   },

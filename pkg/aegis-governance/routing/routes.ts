@@ -1,6 +1,5 @@
-import Factory from '../pages/Factory.vue';
-import Ledger from '../pages/Ledger.vue';
-import { FACTORY_PAGE, LEDGER_PAGE, PRODUCT } from '../types';
+import Controls from '../pages/Controls.vue';
+import { CONTROLS_PAGE, FACTORY_PAGE, LEDGER_PAGE, PRODUCT } from '../types';
 
 const meta = { product: PRODUCT, pkg: PRODUCT };
 
@@ -10,27 +9,60 @@ const meta = { product: PRODUCT, pkg: PRODUCT };
 // path. So a plain URL (the dashboard card's link, a reload, a bookmark) hit
 // "Product aegis not found". The regex pins the segment to the one literal.
 const PRODUCT_SEGMENT = `:product(${ PRODUCT })`;
+const BASE = `/c/:cluster/${ PRODUCT_SEGMENT }`;
+
+export const CONTROLS_ROUTE = `c-cluster-${ PRODUCT }-${ CONTROLS_PAGE }`;
+
+/**
+ * Links from before 0.5.0 carried the open row in the query: ?row=C04 opened
+ * the drawer and ?fix=C04 the Fix brief. Both now open the peek at
+ * controls/C04, and ?fix= keeps it on "How to fix".
+ */
+export function legacyQuery(to: any): any {
+  const { row, ...rest } = to.query || {};
+  const want = typeof row === 'string' && row ? row : (!to.params?.id && typeof rest.fix === 'string' && rest.fix ? rest.fix : null);
+
+  if (!want || to.params?.id === want) {
+    return true;
+  }
+
+  return {
+    name:   CONTROLS_ROUTE,
+    params: {
+      cluster: to.params.cluster, product: PRODUCT, id: want
+    },
+    query: rest,
+  };
+}
 
 const routes = [
   {
     name:     `c-cluster-${ PRODUCT }`,
-    path:     `/c/:cluster/${ PRODUCT_SEGMENT }`,
+    path:     BASE,
     redirect: (to: any) => ({
-      name:   `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`,
-      params: { ...to.params, product: PRODUCT },
+      name:   CONTROLS_ROUTE,
+      params: { cluster: to.params.cluster, product: PRODUCT },
     }),
     meta,
   },
   {
-    name:      `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`,
-    path:      `/c/:cluster/${ PRODUCT_SEGMENT }/${ LEDGER_PAGE }`,
-    component: Ledger,
+    name:        CONTROLS_ROUTE,
+    // The open control is part of the path; the ledger path is an alias, so old links still land.
+    path:        `${ BASE }/${ CONTROLS_PAGE }/:id([A-Za-z0-9-]+)?`,
+    alias:       `${ BASE }/${ LEDGER_PAGE }/:id([A-Za-z0-9-]+)?`,
+    component:   Controls,
+    beforeEnter: legacyQuery,
     meta,
   },
   {
-    name:      `c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`,
-    path:      `/c/:cluster/${ PRODUCT_SEGMENT }/${ FACTORY_PAGE }`,
-    component: Factory,
+    // The Software Factory page (Changes) waits for its lab data (task C1). Until then its URL
+    // lands on Controls rather than on an empty page.
+    name:     `c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`,
+    path:     `${ BASE }/${ FACTORY_PAGE }`,
+    redirect: (to: any) => ({
+      name:   CONTROLS_ROUTE,
+      params: { cluster: to.params.cluster, product: PRODUCT },
+    }),
     meta,
   },
 ];

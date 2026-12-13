@@ -3,13 +3,16 @@
  * DSL the way Kubewarden does (`inStore: 'cluster'`). The experimental 2.15
  * product-registration API is not used.
  *
- * Local only (D-79): the control map and the change map describe the `local`
- * cluster, so the product shows only there. `ifGetter` names a root getter the
- * shell's activeProducts reads (shell 3.0.12 store/type-map.js); ours is the
- * `aegis` store's onLocalCluster. A typed URL on another cluster still loads
- * the page, which then says to open it from `local`.
+ * One page in 0.5.0: Controls. The Software Factory page (Changes) is hidden
+ * until the lab carries its change map (task C1); its route redirects here.
+ *
+ * Local only (D-79): the control map describes the `local` cluster, so the
+ * product shows only there. `ifGetter` names a root getter the shell's
+ * activeProducts reads (shell 3.0.12 store/type-map.js); ours is the `aegis`
+ * store's onLocalCluster. A typed URL on another cluster still loads the page,
+ * which then says to open it from `local`.
  */
-import { FACTORY_PAGE, LEDGER_PAGE, PRODUCT, STORE } from './types';
+import { CONTROLS_PAGE, PRODUCT, STORE } from './types';
 
 export const LOCAL_ONLY_GETTER = `${ STORE }/onLocalCluster`;
 
@@ -27,27 +30,16 @@ export function init($plugin: any, store: any) {
   });
 
   virtualType({
-    labelKey:   'aegis.nav.ledger',
-    name:       LEDGER_PAGE,
+    labelKey:   'aegis.nav.controls',
+    name:       CONTROLS_PAGE,
     namespaced: false,
     weight:     100,
     route:      {
-      name:   `c-cluster-${ PRODUCT }-${ LEDGER_PAGE }`,
+      name:   `c-cluster-${ PRODUCT }-${ CONTROLS_PAGE }`,
       params: { product: PRODUCT },
     },
     overview: true,
   });
 
-  virtualType({
-    labelKey:   'aegis.nav.factory',
-    name:       FACTORY_PAGE,
-    namespaced: false,
-    weight:     90,
-    route:      {
-      name:   `c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`,
-      params: { product: PRODUCT },
-    },
-  });
-
-  basicType([LEDGER_PAGE, FACTORY_PAGE]);
+  basicType([CONTROLS_PAGE]);
 }
