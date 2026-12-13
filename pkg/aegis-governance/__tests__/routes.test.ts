@@ -1,7 +1,6 @@
 /**
  * Routes (0.5.0): controls and controls/:id, the ledger path as an alias, the
- * ?row= and ?fix= links from before 0.5.0, and the hidden Software Factory
- * route landing on Controls. A plain URL must carry params.product, or
+ * ?row= and ?fix= links from before 0.5.0, and the Software Factory page. A plain URL must carry params.product, or
  * Rancher's getProductFromRoute shows "Product aegis not found" (seen live
  * 2026-12-12 from the dashboard card).
  */
@@ -73,11 +72,11 @@ describe('controls routes', () => {
     expect(rt.currentRoute.value.name).toBe(CONTROLS_ROUTE);
   });
 
-  it('the hidden Software Factory route lands on Controls until its data exists', async() => {
+  it('the Software Factory page has its own route', async() => {
     const rt = router();
 
     await rt.push(`${ BASE }/${ FACTORY_PAGE }`);
-    expect(rt.currentRoute.value.name).toBe(CONTROLS_ROUTE);
+    expect(rt.currentRoute.value.name).toBe(`c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`);
     expect(rt.currentRoute.value.params.product).toBe(PRODUCT);
   });
 

@@ -3,8 +3,8 @@
  * DSL the way Kubewarden does (`inStore: 'cluster'`). The experimental 2.15
  * product-registration API is not used.
  *
- * One page in 0.5.0: Controls. The Software Factory page (Changes) is hidden
- * until the lab carries its change map (task C1); its route redirects here.
+ * Two pages: Controls (the default) and Software Factory, which reads the
+ * lab's change map (ConfigMap aegis-factory-changes).
  *
  * Local only (D-79): the control map describes the `local` cluster, so the
  * product shows only there. `ifGetter` names a root getter the shell's
@@ -12,7 +12,7 @@
  * store's onLocalCluster. A typed URL on another cluster still loads the page,
  * which then says to open it from `local`.
  */
-import { CONTROLS_PAGE, PRODUCT, STORE } from './types';
+import { CONTROLS_PAGE, FACTORY_PAGE, PRODUCT, STORE } from './types';
 
 export const LOCAL_ONLY_GETTER = `${ STORE }/onLocalCluster`;
 
@@ -41,5 +41,16 @@ export function init($plugin: any, store: any) {
     overview: true,
   });
 
-  basicType([CONTROLS_PAGE]);
+  virtualType({
+    labelKey:   'aegis.nav.factory',
+    name:       FACTORY_PAGE,
+    namespaced: false,
+    weight:     90,
+    route:      {
+      name:   `c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`,
+      params: { product: PRODUCT },
+    },
+  });
+
+  basicType([CONTROLS_PAGE, FACTORY_PAGE]);
 }

@@ -1,4 +1,5 @@
 import Controls from '../pages/Controls.vue';
+import Factory from '../pages/Factory.vue';
 import { CONTROLS_PAGE, FACTORY_PAGE, LEDGER_PAGE, PRODUCT } from '../types';
 
 const meta = { product: PRODUCT, pkg: PRODUCT };
@@ -55,14 +56,9 @@ const routes = [
     meta,
   },
   {
-    // The Software Factory page (Changes) waits for its lab data (task C1). Until then its URL
-    // lands on Controls rather than on an empty page.
-    name:     `c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`,
-    path:     `${ BASE }/${ FACTORY_PAGE }`,
-    redirect: (to: any) => ({
-      name:   CONTROLS_ROUTE,
-      params: { cluster: to.params.cluster, product: PRODUCT },
-    }),
+    name:      `c-cluster-${ PRODUCT }-${ FACTORY_PAGE }`,
+    path:      `${ BASE }/${ FACTORY_PAGE }`,
+    component: Factory,
     meta,
   },
 ];
