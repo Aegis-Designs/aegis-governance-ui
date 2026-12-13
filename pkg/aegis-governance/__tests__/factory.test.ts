@@ -245,8 +245,8 @@ describe('D-79 owed fixes', () => {
 
     product.init({ DSL: () => dsl }, {});
     expect(calls.product[0].ifGetter).toBe('aegis/onLocalCluster');
-    // 0.5.0: Controls only; the Software Factory page is hidden until its lab data exists (C1).
-    expect(calls.virtualType.map((v: any) => v.name)).toEqual(['controls']);
+    // 0.5.1: Controls and Software Factory (the lab carries the change map).
+    expect(calls.virtualType.map((v: any) => v.name)).toEqual(['controls', 'factory']);
     const g = (aegisGetters as any).onLocalCluster;
 
     expect(g(aegisState(), {}, {}, { clusterId: 'local' })).toBe(true);
