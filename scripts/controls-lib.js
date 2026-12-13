@@ -347,9 +347,39 @@ function expandGateIds(ids) {
 
 const GATE_ID = /^([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\s*\/\s*([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*))?\s*(.*)$/;
 
+const ISO = '(\\d{4}-\\d{2}-\\d{2})';
+const PASS_RE = new RegExp(`^(?:PASS|passed)[,:]?\\s+${ ISO }`, 'i');
+const FAIL_RE = new RegExp(`^(?:FAIL|failed)[,:]?\\s+${ ISO }`, 'i');
+
+/**
+ * The recorded result of a gate, from the Status column of docs/gates.md
+ * (0.5.0). Only a cell that starts with one of these is read; anything else,
+ * a partial or a superseded result included, is "unknown", never a pass:
+ *   **PASS, 2026-12-12** ...   passed 2026-12-08 ...   ->  pass, that date
+ *   FAIL 2026-12-03 ...        failed 2026-12-03 ...   ->  fail, that date
+ *   open                                               ->  open, no date
+ */
+function gateStatus(cell) {
+  const text = plain(String(cell || '')).replace(/\*/g, '').trim();
+  let m = PASS_RE.exec(text);
+
+  if (m) {
+    return { status: 'pass', date: m[1] };
+  }
+  m = FAIL_RE.exec(text);
+  if (m) {
+    return { status: 'fail', date: m[1] };
+  }
+  if (/^open\b/i.test(text)) {
+    return { status: 'open', date: null };
+  }
+
+  return { status: 'unknown', date: null };
+}
+
 /**
  * Every gate row of docs/gates.md ("| Gate | Command | Pass when | Status |" tables),
- * keyed by gate id. A row named "NV-4 / G-EGRESS Shadow-AI egress" is filed under both ids.
+ * keyed by gate id, with the recorded result of its Status cell (gateStatus). A row named "NV-4 / G-EGRESS Shadow-AI egress" is filed under both ids.
  */
 function parseGates(md) {
   const gates = {};
@@ -375,7 +405,7 @@ function parseGates(md) {
       continue;
     }
     const g = {
-      title: m[3] || '', command: plain(cells[1] || ''), passWhen: plain(cells[2] || '')
+      title: m[3] || '', command: plain(cells[1] || ''), passWhen: plain(cells[2] || ''), ...gateStatus(cells[3])
     };
 
     // The pass condition without its code spans, for the generator's word check only:
@@ -477,6 +507,7 @@ module.exports = {
   buildRow,
   ESCALATIONS,
   expandGateIds,
+  gateStatus,
   parseGates,
   parseRemediation,
   gateInfo,
