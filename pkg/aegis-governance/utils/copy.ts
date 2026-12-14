@@ -388,7 +388,7 @@ export const COPY = {
       govern:  'controls that cite the change\'s gates',
     } as Record<string, string>,
     plannedBoxes: {
-      build: { title: 'Build and sign image', note: 'cosign signature and a syft SBOM in CI, for Aegis images only. Not built yet.' },
+      build: { title: 'Build and sign image', note: 'cosign signature and a syft SBOM in CI, for in-house images only. Not built yet.' },
       test:  { title: 'In-cluster CI', note: 'Tests that run inside the preview. No runner is chosen yet.' },
     } as Record<string, { title: string; note: string }>,
     status: {

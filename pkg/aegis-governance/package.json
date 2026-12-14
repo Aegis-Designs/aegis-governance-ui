@@ -1,11 +1,11 @@
 {
   "name": "aegis-governance",
   "description": "AI Governance: one row per control, with the live state of the objects behind it",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": false,
   "rancher": {
     "annotations": {
-      "catalog.cattle.io/display-name": "Aegis Governance",
+      "catalog.cattle.io/display-name": "AI Governance",
       "catalog.cattle.io/rancher-version": ">= 2.13.0",
       "catalog.cattle.io/ui-extensions-version": ">= 3.0.0 < 4.0.0"
     }

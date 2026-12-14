@@ -36,6 +36,18 @@ describe('extension entry point', () => {
     expect(packageJson.rancher.annotations).not.toHaveProperty('catalog.cattle.io/prime-only');
   });
 
+  // 0.5.2: no company name in anything the page shows. Ids, routes and file names may keep it.
+  it('shows no company name: display name, nav labels and page copy', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
+    expect(packageJson.rancher.annotations['catalog.cattle.io/display-name']).toBe('AI Governance');
+    expect(read('l10n/en-us.yaml')).not.toMatch(/Aegis/);
+    expect(read('utils/copy.ts')).not.toMatch(/Aegis/);
+    expect(fs.readFileSync(path.join(__dirname, '../../../deploy/uiplugin.yaml.tmpl'), 'utf8')).toMatch(/display-name: AI Governance$/m);
+  });
+
   it('adds the column to the three policy lists on the local cluster only', () => {
     expect(COLUMN_TYPES).toEqual([TYPES.CAP, TYPES.CAPG, TYPES.AGPOL]);
     expect(plugin.addTableColumn).toHaveBeenCalledWith('resource-list', { resource: COLUMN_TYPES, cluster: ['local'] }, expect.objectContaining({ formatter: FORMATTER, label: 'In force' }));
